@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { PhoneInput } from "@/components/auth/PhoneInput";
+import { createClient } from "@/lib/supabase/client";
 import type { Service, Barber, BookingState } from "@/lib/booking/types";
 import type { CurrentUser } from "@/lib/auth/helpers";
 import { formatBRL, formatDuration } from "@/lib/utils";
@@ -230,9 +231,17 @@ function BookingForm({
                 {user.profile?.full_name ?? user.email}
               </strong>
               .{" "}
-              <Link href="/auth/signout" className="text-accent hover:underline">
+              <button
+                type="button"
+                onClick={async () => {
+                  await createClient().auth.signOut();
+                  // Recarrega como visitante mantendo a seleção (search params).
+                  window.location.reload();
+                }}
+                className="text-accent hover:underline"
+              >
                 não é você?
-              </Link>
+              </button>
             </>
           ) : (
             <>
