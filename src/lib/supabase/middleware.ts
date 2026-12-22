@@ -43,9 +43,7 @@ export async function updateSession(request: NextRequest) {
   // (Verificação de role 'admin' acontece no layout de /admin, com acesso ao DB.)
   const path = request.nextUrl.pathname;
   const isProtected =
-    path.startsWith("/minha-conta") ||
-    path.startsWith("/admin") ||
-    path.startsWith("/gestao");
+    path.startsWith("/minha-conta") || path.startsWith("/admin");
 
   if (isProtected && !user) {
     const url = request.nextUrl.clone();
