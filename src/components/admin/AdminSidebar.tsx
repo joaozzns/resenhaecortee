@@ -12,12 +12,14 @@ import {
   ShieldOff,
   Star,
   UsersRound,
+  Wallet,
   Wrench,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const ITEMS = [
   { href: "/admin", label: "Dashboard", Icon: LayoutDashboard },
+  { href: "/gestao", label: "Gestão e caixa", Icon: Wallet },
   { href: "/admin/agendamentos", label: "Agenda", Icon: CalendarRange },
   { href: "/admin/novo-agendamento", label: "Novo agend.", Icon: CalendarPlus },
   { href: "/admin/clientes", label: "Clientes", Icon: UsersRound },
