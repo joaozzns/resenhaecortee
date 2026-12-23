@@ -18,11 +18,6 @@ export function VisitSection() {
           >
             A resenha vem junto com o corte
           </h2>
-          <p className="mt-6 max-w-[52ch] text-lg text-foreground/80 leading-relaxed">
-            Mais que barbearia, aqui é ponto de encontro em Itabira. Tem
-            cerveja gelada e conversa boa enquanto a gente deixa seu visual em
-            dia.
-          </p>
           <address className="not-italic mt-10 text-xl md:text-2xl font-bold leading-snug">
             {siteConfig.address.street}
             <br />
