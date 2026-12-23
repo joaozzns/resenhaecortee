@@ -17,7 +17,7 @@ import { cn } from "@/lib/utils";
 const buttonVariants = cva(
   [
     "inline-flex items-center justify-center gap-2 select-none whitespace-nowrap",
-    "font-sans font-medium tracking-wide",
+    "font-sans font-semibold",
     "transition-all duration-200 ease-[var(--ease-refined)]",
     "active:scale-[0.99] disabled:pointer-events-none disabled:opacity-50",
     "focus-visible:outline-none",
@@ -39,7 +39,7 @@ const buttonVariants = cva(
       size: {
         sm: "h-9 px-4 text-sm rounded-[var(--radius-sm)]",
         md: "h-11 px-6 text-sm rounded-[var(--radius)]",
-        lg: "h-14 px-8 text-base rounded-[var(--radius)] uppercase tracking-[0.18em]",
+        lg: "h-14 px-8 text-base rounded-[var(--radius)]",
         icon: "h-10 w-10 rounded-full",
       },
     },

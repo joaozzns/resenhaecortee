@@ -11,7 +11,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
         type={type}
         className={cn(
           "h-11 w-full rounded-[var(--radius)]",
-          "bg-surface border border-border px-4 text-sm",
+          "bg-surface border border-border px-4 text-base md:text-sm",
           "text-foreground placeholder:text-muted/80",
           "transition-colors duration-200",
           "hover:border-border-strong",

@@ -1,12 +1,12 @@
 import { Hero } from "@/components/marketing/Hero";
-import { SobreSection } from "@/components/marketing/SobreSection";
 import { ServicesSection } from "@/components/marketing/ServicesSection";
 import { GallerySection } from "@/components/marketing/GallerySection";
 import { TeamSection } from "@/components/marketing/TeamSection";
-import { FinalCTA } from "@/components/marketing/FinalCTA";
+import { VisitSection } from "@/components/marketing/VisitSection";
+import { getCatalog } from "@/lib/catalog";
 import { siteConfig } from "@/lib/site";
 
-// JSON-LD para SEO local (LocalBusiness + AggregateRating).
+// JSON-LD para SEO local (LocalBusiness).
 const jsonLd = {
   "@context": "https://schema.org",
   "@type": "BarberShop",
@@ -14,7 +14,7 @@ const jsonLd = {
   description: siteConfig.description,
   url: siteConfig.url,
   telephone: siteConfig.phone,
-  image: `${siteConfig.url}/favicon.ico`,
+  image: `${siteConfig.url}/og.jpg`,
   address: {
     "@type": "PostalAddress",
     streetAddress: siteConfig.address.street,
@@ -42,15 +42,12 @@ const jsonLd = {
       closes: "16:00",
     },
   ],
-  aggregateRating: {
-    "@type": "AggregateRating",
-    ratingValue: "4.9",
-    reviewCount: "180",
-  },
+  sameAs: [siteConfig.social.instagram, siteConfig.social.facebook],
   priceRange: "$$",
 };
 
-export default function HomePage() {
+export default async function HomePage() {
+  const { services, barbers } = await getCatalog();
   return (
     <>
       <script
@@ -58,12 +55,11 @@ export default function HomePage() {
         suppressHydrationWarning
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <Hero />
-      <SobreSection />
-      <ServicesSection />
-      <GallerySection />
-      <TeamSection />
-      <FinalCTA />
+      <Hero services={services} />
+      <ServicesSection services={services} />
+      <GallerySection services={services} />
+      <TeamSection barbers={barbers} services={services} />
+      <VisitSection />
     </>
   );
 }

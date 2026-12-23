@@ -1,24 +1,37 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { DayPicker } from "react-day-picker";
 import { ptBR } from "date-fns/locale";
 import { format, addDays, startOfToday } from "date-fns";
-import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import "react-day-picker/style.css";
-import type { Slot } from "@/lib/booking/availability";
+import type { DayAvailability, Slot } from "@/lib/booking/availability";
+import { fmtBRT } from "@/lib/date";
+import { cn } from "@/lib/utils";
+import { StepTitle } from "./StepTitle";
 import { TimeSlotPicker } from "./TimeSlotPicker";
 
 const MAX_LEAD_DAYS = Number(
   process.env.NEXT_PUBLIC_BOOKING_MAX_LEAD_DAYS ?? 60
 );
 
+const noon = (ymd: string) => new Date(`${ymd}T12:00:00Z`);
+
+async function getJson<T>(url: string, signal: AbortSignal): Promise<T> {
+  // no-store: a agenda muda a cada marcação; nunca servir do cache do
+  // navegador, senão um horário recém-ocupado aparece livre.
+  const r = await fetch(url, { signal, cache: "no-store" });
+  if (!r.ok) throw new Error(`HTTP ${r.status}`);
+  return r.json();
+}
+
 /**
- * Passo 3 — escolher data e horário.
- *  - Calendário react-day-picker, locale pt-BR
- *  - Dias passados e além do MAX_LEAD desabilitados
- *  - Quando o dia muda, fetch /api/availability e popula a grade
- *  - Erro de rede mostra mensagem inline (não toast)
+ * Passo 3: dia e horário na mesma tela.
+ *  - As próximas duas semanas vêm numa única consulta, então trocar de dia
+ *    é instantâneo e dá para ver de cara o que está fechado ou cheio
+ *  - Abre já no primeiro dia com vaga
+ *  - Datas mais distantes ficam no calendário ("Outra data")
  */
 export function DateTimeStep({
   barberId,
@@ -33,141 +46,220 @@ export function DateTimeStep({
   selectedDate: string | null;
   selectedTime: string | null;
   onSelectSlot: (date: string, slot: Slot) => void;
-  /** Oculta o cabeçalho "Passo 3" — usado ao reaproveitar no reagendamento. */
+  /** Oculta o título, usado ao reaproveitar no reagendamento. */
   hideHeader?: boolean;
 }) {
-  const [date, setDate] = useState<Date | undefined>(
-    selectedDate ? new Date(`${selectedDate}T12:00:00`) : undefined
-  );
-  const [slots, setSlots] = useState<Slot[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [days, setDays] = useState<DayAvailability[] | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const [picked, setPicked] = useState<string | null>(selectedDate);
+  const [calendar, setCalendar] = useState(false);
+  // Dias fora da régua, buscados sob demanda
+  const [extra, setExtra] = useState<{ date: string; slots: Slot[] } | null>(null);
+  const strip = useRef<HTMLOListElement>(null);
 
-  // Sincroniza com props mudando — necessário porque o pai (BookingStepper)
-  // controla a data via search params e pode mudá-la (ex.: "voltar" no stepper).
-  useEffect(() => {
-    if (!selectedDate) return;
-    const d = new Date(`${selectedDate}T12:00:00`);
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setDate((prev) =>
-      prev?.toDateString() === d.toDateString() ? prev : d
-    );
-  }, [selectedDate]);
+  const query = `barberId=${encodeURIComponent(barberId)}&durationMinutes=${durationMinutes}`;
 
-  // Buscar slots quando muda data, barbeiro ou duração — sincronização com
-  // a API externa, regra do hook não se aplica (essa é a forma idiomática).
-  /* eslint-disable react-hooks/set-state-in-effect */
   useEffect(() => {
-    if (!date) return;
-    const ymd = format(date, "yyyy-MM-dd");
-    setLoading(true);
-    setError(null);
     const ctrl = new AbortController();
-    fetch(
-      `/api/availability?barberId=${encodeURIComponent(
-        barberId
-      )}&date=${ymd}&durationMinutes=${durationMinutes}`,
-      // no-store: disponibilidade muda a cada agendamento; nunca servir do
-      // cache do browser, senão um horário recém-ocupado aparece livre.
-      { signal: ctrl.signal, cache: "no-store" }
+    getJson<{ days: DayAvailability[] }>(
+      `/api/availability/range?${query}`,
+      ctrl.signal
     )
-      .then(async (r) => {
-        if (!r.ok) {
-          const j = await r.json().catch(() => ({}));
-          throw new Error(j.error ?? `HTTP ${r.status}`);
-        }
-        return r.json();
+      .then((d) => {
+        setDays(d.days);
+        setFailed(false);
       })
-      .then((data: { slots: Slot[] }) => setSlots(data.slots))
       .catch((e) => {
-        if (e.name === "AbortError") return;
-        setError(e.message ?? "Não consegui carregar os horários.");
-        setSlots([]);
-      })
-      .finally(() => setLoading(false));
+        if (e.name !== "AbortError") setFailed(true);
+      });
     return () => ctrl.abort();
-  }, [date, barberId, durationMinutes]);
-  /* eslint-enable react-hooks/set-state-in-effect */
+  }, [query, attempt]);
 
-  function handlePick(slot: Slot) {
-    if (!date) return;
-    const ymd = format(date, "yyyy-MM-dd");
-    onSelectSlot(ymd, slot);
-  }
+  // Dia em exibição: o escolhido ou o primeiro com vaga
+  const date =
+    picked ?? days?.find((d) => d.slots.length > 0)?.date ?? days?.[0]?.date ?? null;
+  const inStrip = days?.find((d) => d.date === date);
+  const needsExtra = !!days && !!date && !inStrip;
 
+  useEffect(() => {
+    if (!needsExtra || !date) return;
+    const ctrl = new AbortController();
+    getJson<{ slots: Slot[] }>(
+      `/api/availability?${query}&date=${date}`,
+      ctrl.signal
+    )
+      .then((d) => setExtra({ date, slots: d.slots }))
+      .catch((e) => {
+        if (e.name !== "AbortError") setFailed(true);
+      });
+    return () => ctrl.abort();
+  }, [needsExtra, date, query, attempt]);
+
+  // Traz o dia ativo para dentro da área visível da régua
+  useEffect(() => {
+    const list = strip.current;
+    const el = list?.querySelector<HTMLElement>('[aria-pressed="true"]');
+    if (list && el) list.scrollLeft = el.offsetLeft - 20;
+  }, [date, days]);
+
+  const closedWeekdays = useMemo(() => {
+    const open = new Set<number>();
+    days?.forEach((d) => !d.closed && open.add(noon(d.date).getUTCDay()));
+    return days ? [0, 1, 2, 3, 4, 5, 6].filter((n) => !open.has(n)) : [];
+  }, [days]);
+
+  const slots = inStrip?.slots ?? (extra?.date === date ? extra?.slots : undefined);
   const today = startOfToday();
-  const maxDate = addDays(today, MAX_LEAD_DAYS);
+  const nextFree = days?.find(
+    (d) => d.slots.length > 0 && (!date || d.date > date)
+  );
 
   return (
-    <div className="space-y-8">
+    <div>
       {!hideHeader && (
-        <header className="space-y-3">
-          <span className="eyebrow flex items-center gap-3">
-            <span className="gold-rule" /> Passo 3
-          </span>
-          <h2 className="text-3xl md:text-4xl font-display">
-            Quando você quer vir?
-          </h2>
-          <p className="text-foreground/70 text-sm md:text-base leading-relaxed max-w-2xl">
-            Escolha primeiro o dia, depois o horário. Mostramos só o que está
-            livre — nada de surpresa.
-          </p>
-        </header>
+        <StepTitle hint="Só aparecem os horários que estão livres.">
+          Que dia e hora?
+        </StepTitle>
       )}
 
-      <div className="grid lg:grid-cols-12 gap-8">
-        <div className="lg:col-span-5">
-          <div className="rounded-[var(--radius-lg)] border border-border bg-surface p-4 md:p-6">
-            <div className="flex items-center gap-2 mb-4 text-sm text-muted">
-              <CalendarDays className="h-4 w-4 text-accent" aria-hidden />
-              <span>Selecione a data</span>
-            </div>
-            <DayPicker
-              mode="single"
-              locale={ptBR}
-              selected={date}
-              onSelect={setDate}
-              disabled={[{ before: today }, { after: maxDate }]}
-              showOutsideDays={false}
-              weekStartsOn={1}
-              classNames={dayPickerClasses}
-              components={{ Chevron: NavChevron }}
-            />
-          </div>
+      {failed ? (
+        <div className={cn(!hideHeader && "mt-6")} role="alert">
+          <p>Não deu para carregar a agenda. Confira sua internet.</p>
+          <button
+            type="button"
+            onClick={() => {
+              setFailed(false);
+              setAttempt((n) => n + 1);
+            }}
+            className="mt-2 py-2 text-accent font-semibold underline underline-offset-4"
+          >
+            Carregar de novo
+          </button>
         </div>
+      ) : !days ? (
+        <div className={cn(!hideHeader && "mt-6")} role="status">
+          <span className="sr-only">Carregando horários…</span>
+          <div className="pole pole-x h-2 w-full" aria-hidden />
+        </div>
+      ) : (
+        <>
+          <ol
+            ref={strip}
+            className={cn(
+              "no-scrollbar relative flex gap-2 overflow-x-auto",
+              !hideHeader && "mt-6 -mx-5 px-5 md:mx-0 md:px-0"
+            )}
+          >
+            {days.map((d, i) => {
+              const on = d.date === date;
+              const full = d.slots.length === 0;
+              const status = d.closed ? "fechado" : full ? "cheio" : null;
+              return (
+                <li key={d.date} className="shrink-0">
+                  <button
+                    type="button"
+                    disabled={full}
+                    aria-pressed={on}
+                    aria-label={`${fmtBRT(noon(d.date), "EEEE, d 'de' MMMM")}${status ? `, ${status}` : ""}`}
+                    onClick={() => {
+                      setPicked(d.date);
+                      setCalendar(false);
+                    }}
+                    className={cn(
+                      "w-[4.25rem] h-[5.5rem] flex flex-col items-center justify-center rounded-[var(--radius-sm)] border transition-colors duration-150",
+                      on && !full && "bg-foreground text-background border-foreground",
+                      !on && !full && "border-border-strong hover:border-accent",
+                      full && "border-border text-muted"
+                    )}
+                  >
+                    <span className="text-sm leading-none">
+                      {i === 0
+                        ? "hoje"
+                        : fmtBRT(noon(d.date), "EEE").replace(".", "")}
+                    </span>
+                    <span
+                      className={cn(
+                        "mt-1.5 text-2xl font-bold leading-none tabular-nums",
+                        full && "font-medium"
+                      )}
+                    >
+                      {fmtBRT(noon(d.date), "d")}
+                    </span>
+                    <span className="mt-1.5 text-xs leading-none">
+                      {status ?? fmtBRT(noon(d.date), "MMM").replace(".", "")}
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
+            <li className="shrink-0">
+              <button
+                type="button"
+                onClick={() => setCalendar((v) => !v)}
+                aria-expanded={calendar}
+                className="w-[4.25rem] h-[5.5rem] rounded-[var(--radius-sm)] border border-border-strong text-sm leading-tight text-accent hover:border-accent transition-colors"
+              >
+                Outra data
+              </button>
+            </li>
+          </ol>
 
-        <div className="lg:col-span-7">
-          <div className="rounded-[var(--radius-lg)] border border-border bg-surface p-4 md:p-6 min-h-[280px]">
-            <div className="flex items-center justify-between mb-5">
-              <p className="text-sm text-muted">
-                {date
-                  ? format(date, "EEEE, dd 'de' MMMM", { locale: ptBR })
-                  : "Selecione uma data ao lado"}
-              </p>
-              {selectedTime && (
-                <span className="text-xs text-accent font-medium tabular-nums">
-                  Selecionado: {selectedTime}
-                </span>
+          {calendar && (
+            <div className="mt-4 max-w-sm border border-border-strong bg-surface p-4">
+              <DayPicker
+                mode="single"
+                locale={ptBR}
+                selected={date ? new Date(`${date}T12:00:00`) : undefined}
+                onSelect={(d) => {
+                  if (!d) return;
+                  setPicked(format(d, "yyyy-MM-dd"));
+                  setCalendar(false);
+                }}
+                disabled={[
+                  { before: today },
+                  { after: addDays(today, MAX_LEAD_DAYS) },
+                  { dayOfWeek: closedWeekdays },
+                ]}
+                showOutsideDays={false}
+                weekStartsOn={1}
+                classNames={dayPickerClasses}
+                components={{ Chevron: NavChevron }}
+              />
+            </div>
+          )}
+
+          {date && (
+            <div className="mt-8" aria-live="polite">
+              <h2 className="mb-5 text-xl md:text-2xl font-bold first-letter:uppercase">
+                {fmtBRT(noon(date), "EEEE, d 'de' MMMM")}
+              </h2>
+              {!slots ? (
+                <div className="pole pole-x h-2 w-full" aria-hidden />
+              ) : slots.length > 0 ? (
+                <TimeSlotPicker
+                  slots={slots}
+                  selected={selectedDate === date ? selectedTime : null}
+                  onSelect={(slot) => onSelectSlot(date, slot)}
+                />
+              ) : (
+                <p className="text-foreground/80">
+                  Nenhum horário livre nesse dia.{" "}
+                  {nextFree && (
+                    <button
+                      type="button"
+                      onClick={() => setPicked(nextFree.date)}
+                      className="py-1 text-accent font-semibold underline underline-offset-4"
+                    >
+                      Ver {fmtBRT(noon(nextFree.date), "EEEE, dd/MM")}
+                    </button>
+                  )}
+                </p>
               )}
             </div>
-
-            {!date ? (
-              <p className="text-sm text-muted">
-                Os horários aparecem aqui assim que você escolher um dia.
-              </p>
-            ) : error ? (
-              <p className="text-sm text-danger">{error}</p>
-            ) : (
-              <TimeSlotPicker
-                slots={slots}
-                selected={selectedTime}
-                onSelect={handlePick}
-                loading={loading}
-              />
-            )}
-          </div>
-        </div>
-      </div>
+          )}
+        </>
+      )}
     </div>
   );
 }
@@ -189,7 +281,7 @@ function NavChevron({
 /**
  * react-day-picker v9 aceita classNames por slot. Sobrescrevemos com
  * tokens da marca. Os data-attributes (selected/disabled/today) entram via
- * variants básicas — mantenho minimalista, leitura > flair.
+ * variants básicas — mantenho minimalista, leitura em primeiro lugar.
  *
  * Importante: sobrescrever um slot REMOVE a classe `rdp-*` padrão (e o CSS de
  * posicionamento que vem com ela). Por isso a barra de navegação e as setas
@@ -199,6 +291,8 @@ function NavChevron({
 const dayPickerClasses: React.ComponentProps<typeof DayPicker>["classNames"] = {
   root: "[--rdp-cell-size:38px] text-foreground",
   months: "relative flex flex-col gap-4",
+  month: "w-full",
+  month_grid: "block w-full [&>thead]:block",
   month_caption: "flex items-center justify-center h-10 mb-2",
   caption_label:
     "font-display text-base capitalize text-foreground tracking-tight",
@@ -209,16 +303,16 @@ const dayPickerClasses: React.ComponentProps<typeof DayPicker>["classNames"] = {
     "grid place-items-center h-8 w-8 rounded-full border border-border text-foreground hover:border-accent hover:text-accent transition-colors aria-disabled:opacity-30 aria-disabled:pointer-events-none",
   weekdays: "grid grid-cols-7 gap-1 text-center mb-1",
   weekday:
-    "text-[10px] uppercase tracking-[0.18em] text-muted font-medium pb-2",
+    "text-xs text-muted font-medium pb-2",
   weeks: "flex flex-col gap-1",
   week: "grid grid-cols-7 gap-1",
-  day: "aspect-square",
+  day: "group/day aspect-square",
   day_button:
     "w-full h-full grid place-items-center rounded-full text-sm tabular-nums " +
     "text-foreground hover:bg-surface-2 transition-colors " +
-    "data-[selected=true]:!bg-accent data-[selected=true]:!text-background " +
-    "data-[today=true]:font-semibold data-[today=true]:text-accent " +
-    "data-[disabled=true]:text-muted/40 data-[disabled=true]:hover:bg-transparent data-[disabled=true]:cursor-not-allowed",
+    "group-data-[selected=true]/day:!bg-accent group-data-[selected=true]/day:!text-background " +
+    "group-data-[today=true]/day:font-semibold group-data-[today=true]/day:text-accent " +
+    "group-data-[disabled=true]/day:text-muted/40 group-data-[disabled=true]/day:hover:bg-transparent group-data-[disabled=true]/day:cursor-not-allowed",
   outside: "opacity-30",
   hidden: "hidden",
 };

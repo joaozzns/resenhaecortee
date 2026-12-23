@@ -102,21 +102,53 @@ function weekdayOfBR(date: string): number {
   return map[short] ?? 0;
 }
 
-export async function getAvailableSlots({
+export async function getAvailableSlots(
+  req: AvailabilityRequest
+): Promise<Slot[]> {
+  const [day] = await getAvailabilityRange({ ...req, days: 1 });
+  return day?.slots ?? [];
+}
+
+export type DayAvailability = {
+  /** "YYYY-MM-DD" no fuso BR */
+  date: string;
+  /** Sem expediente nesse dia (ex.: domingo), diferente de agenda cheia */
+  closed: boolean;
+  slots: Slot[];
+};
+
+/** "YYYY-MM-DD" de hoje no fuso BR. */
+export function todayBR(): string {
+  return formatInTimeZone(new Date(), TZ, "yyyy-MM-dd");
+}
+
+function addDaysYmd(date: string, n: number): string {
+  // Meio-dia UTC evita qualquer virada de dia por fuso.
+  const d = new Date(`${date}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+}
+
+/**
+ * Disponibilidade de vários dias seguidos com uma única rodada de consultas.
+ * É o que alimenta a régua de dias do agendamento e os "próximos horários"
+ * da home. As regras por slot são as mesmas para 1 ou N dias.
+ */
+export async function getAvailabilityRange({
   barberId,
-  date,
+  date: from,
+  days,
   durationMinutes,
-}: AvailabilityRequest): Promise<Slot[]> {
+}: AvailabilityRequest & { days: number }): Promise<DayAvailability[]> {
   const admin = createAdminClient();
+  const dates = Array.from({ length: days }, (_, i) => addDaysYmd(from, i));
 
   // Limites de lead time
-  const todayUtc = new Date();
-  const earliestUtc = addMinutes(todayUtc, MIN_LEAD_HOURS * 60);
-  const latestUtc = addMinutes(todayUtc, MAX_LEAD_DAYS * 24 * 60);
-  const dayStartUtc = brToUtc(date, "00:00");
-  if (dayStartUtc > latestUtc) return [];
-
-  const weekday = weekdayOfBR(date);
+  const now = new Date();
+  const earliestUtc = addMinutes(now, MIN_LEAD_HOURS * 60);
+  const latestUtc = addMinutes(now, MAX_LEAD_DAYS * 24 * 60);
+  const rangeStart = brToUtc(dates[0], "00:00").toISOString();
+  const rangeEnd = brToUtc(dates[dates.length - 1], "23:59").toISOString();
 
   // 1. Resolve barbeiros candidatos
   let barberIds: string[];
@@ -130,80 +162,66 @@ export async function getAvailableSlots({
   } else {
     barberIds = [barberId];
   }
-  if (barberIds.length === 0) return [];
+  if (barberIds.length === 0)
+    return dates.map((date) => ({ date, closed: true, slots: [] }));
 
-  // 2. working_hours por barbeiro nesse dia
-  const { data: hours, error: hoursErr } = await admin
-    .from("working_hours")
-    .select("barber_id, start_time, end_time")
-    .in("barber_id", barberIds)
-    .eq("weekday", weekday);
-  if (hoursErr) throw hoursErr;
+  // 2. Expediente, bloqueios e agendamentos do intervalo, em paralelo
+  const [hoursRes, blocksRes, apptsRes] = await Promise.all([
+    admin
+      .from("working_hours")
+      .select("barber_id, weekday, start_time, end_time")
+      .in("barber_id", barberIds),
+    admin
+      .from("time_blocks")
+      .select("barber_id, starts_at, ends_at")
+      .in("barber_id", barberIds)
+      .lte("starts_at", rangeEnd)
+      .gte("ends_at", rangeStart),
+    admin
+      .from("appointments")
+      .select("barber_id, starts_at, ends_at, status")
+      .in("barber_id", barberIds)
+      .lte("starts_at", rangeEnd)
+      .gte("ends_at", rangeStart)
+      .neq("status", "cancelled"),
+  ]);
+  if (hoursRes.error) throw hoursRes.error;
+  if (blocksRes.error) throw blocksRes.error;
+  if (apptsRes.error) throw apptsRes.error;
 
-  if (hours.length === 0) return []; // dia fechado
+  // Bloqueio e agendamento ocupam a agenda do mesmo jeito.
+  const busy = [...blocksRes.data, ...apptsRes.data].map((x) => ({
+    barberId: x.barber_id,
+    start: parseISO(x.starts_at),
+    end: parseISO(x.ends_at),
+  }));
 
-  // 3. time_blocks que tocam o dia (BR), no UTC entre 00:00 e 24:00
-  const dayEndUtc = brToUtc(date, "23:59");
-  const { data: blocks, error: blocksErr } = await admin
-    .from("time_blocks")
-    .select("barber_id, starts_at, ends_at")
-    .in("barber_id", barberIds)
-    .lte("starts_at", dayEndUtc.toISOString())
-    .gte("ends_at", dayStartUtc.toISOString());
-  if (blocksErr) throw blocksErr;
+  // 3. Para cada dia e barbeiro, gera os slots e filtra
+  return dates.map((date) => {
+    const weekday = weekdayOfBR(date);
+    const hours = hoursRes.data.filter((h) => h.weekday === weekday);
+    if (hours.length === 0) return { date, closed: true, slots: [] };
+    if (brToUtc(date, "00:00") > latestUtc)
+      return { date, closed: false, slots: [] };
 
-  // 4. appointments confirmed/completed no mesmo intervalo
-  const { data: appts, error: apptsErr } = await admin
-    .from("appointments")
-    .select("barber_id, starts_at, ends_at, status")
-    .in("barber_id", barberIds)
-    .lte("starts_at", dayEndUtc.toISOString())
-    .gte("ends_at", dayStartUtc.toISOString())
-    .neq("status", "cancelled");
-  if (apptsErr) throw apptsErr;
-
-  // 5. Para cada barbeiro, gera slots e filtra
-  const slotsByTime = new Map<string, Slot>();
-  for (const b of barberIds) {
-    const myHours = hours.filter((h) => h.barber_id === b);
-    const myBlocks = blocks
-      .filter((x) => x.barber_id === b)
-      .map((x) => ({ start: parseISO(x.starts_at), end: parseISO(x.ends_at) }));
-    const myAppts = appts
-      .filter((x) => x.barber_id === b)
-      .map((x) => ({ start: parseISO(x.starts_at), end: parseISO(x.ends_at) }));
-
-    for (const wh of myHours) {
-      // Normaliza time strings: "09:00:00" -> "09:00"
-      const startStr = wh.start_time.slice(0, 5);
-      const endStr = wh.end_time.slice(0, 5);
-      const candidates = genSlots(startStr, endStr);
-
-      for (const t of candidates) {
-        const slotStart = brToUtc(date, t);
-        const slotEnd = addMinutes(slotStart, durationMinutes);
-
-        // Não pode estourar o expediente
+    const slotsByTime = new Map<string, Slot>();
+    for (const b of barberIds) {
+      const mine = busy.filter((x) => x.barberId === b);
+      for (const wh of hours.filter((h) => h.barber_id === b)) {
+        // Normaliza time strings: "09:00:00" -> "09:00"
+        const startStr = wh.start_time.slice(0, 5);
+        const endStr = wh.end_time.slice(0, 5);
         const expEnd = brToUtc(date, endStr);
-        if (slotEnd > expEnd) continue;
 
-        // Respeita lead time
-        if (isBefore(slotStart, earliestUtc)) continue;
-
-        // Sem overlap com blocos
-        const blocked = myBlocks.some((bl) =>
-          overlaps(slotStart, slotEnd, bl.start, bl.end)
-        );
-        if (blocked) continue;
-
-        // Sem overlap com agendamentos
-        const taken = myAppts.some((ap) =>
-          overlaps(slotStart, slotEnd, ap.start, ap.end)
-        );
-        if (taken) continue;
-
-        // Marca o slot — em modo "any", primeiro barbeiro a aceitar leva.
-        if (!slotsByTime.has(t)) {
+        for (const t of genSlots(startStr, endStr)) {
+          // Em modo "any", o primeiro barbeiro livre leva.
+          if (slotsByTime.has(t)) continue;
+          const slotStart = brToUtc(date, t);
+          const slotEnd = addMinutes(slotStart, durationMinutes);
+          if (slotEnd > expEnd) continue;
+          if (isBefore(slotStart, earliestUtc)) continue;
+          if (mine.some((x) => overlaps(slotStart, slotEnd, x.start, x.end)))
+            continue;
           slotsByTime.set(t, {
             time: t,
             startsAtUtc: slotStart.toISOString(),
@@ -213,11 +231,15 @@ export async function getAvailableSlots({
         }
       }
     }
-  }
 
-  return Array.from(slotsByTime.values()).sort((a, b) =>
-    a.time.localeCompare(b.time)
-  );
+    return {
+      date,
+      closed: false,
+      slots: Array.from(slotsByTime.values()).sort((a, b) =>
+        a.time.localeCompare(b.time)
+      ),
+    };
+  });
 }
 
 /**

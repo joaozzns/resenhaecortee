@@ -1,12 +1,11 @@
 "use client";
 
-import { Check } from "lucide-react";
 import { STEPS, type StepId } from "@/lib/booking/types";
 import { cn } from "@/lib/utils";
 
 /**
- * Indicador de passos no topo do /agendar.
- * Horizontal no desktop, vertical compacto no mobile.
+ * Progresso do agendamento: o poste de barbeiro deitado, que enche a cada
+ * passo. Os passos já feitos são clicáveis para corrigir uma escolha.
  */
 export function Stepper({
   current,
@@ -17,66 +16,39 @@ export function Stepper({
   reached: StepId[];
   onJump: (id: StepId) => void;
 }) {
+  const index = STEPS.findIndex((s) => s.id === current);
   return (
-    <ol className="flex flex-col md:flex-row md:items-center gap-3 md:gap-2">
-      {STEPS.map((s, i) => {
-        const isActive = s.id === current;
-        const isReached = reached.includes(s.id);
-        const canJump = isReached && !isActive;
-        return (
-          <li
-            key={s.id}
-            className="flex items-center gap-3 md:flex-1 md:min-w-0"
-          >
-            <button
-              type="button"
-              onClick={() => canJump && onJump(s.id)}
-              disabled={!canJump}
-              aria-current={isActive ? "step" : undefined}
-              className={cn(
-                "flex items-center gap-3 group",
-                "outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-sm",
-                canJump && "cursor-pointer",
-                !canJump && !isActive && "cursor-not-allowed opacity-60"
-              )}
-            >
-              <span
+    <nav aria-label="Passos do agendamento">
+      <div aria-hidden className="h-2 bg-surface-2 overflow-hidden">
+        <div
+          className="pole pole-x h-full transition-[width] duration-500 ease-[var(--ease-refined)]"
+          style={{ width: `${((index + 1) / STEPS.length) * 100}%` }}
+        />
+      </div>
+      <ol className="mt-1 grid grid-cols-4">
+        {STEPS.map((s) => {
+          const active = s.id === current;
+          const canJump = reached.includes(s.id) && !active;
+          return (
+            <li key={s.id}>
+              <button
+                type="button"
+                onClick={() => onJump(s.id)}
+                disabled={!canJump}
+                aria-current={active ? "step" : undefined}
                 className={cn(
-                  "shrink-0 grid place-items-center h-8 w-8 rounded-full border text-xs font-semibold transition-colors",
-                  isActive && "bg-accent text-background border-accent",
-                  !isActive && isReached && "bg-accent-soft text-accent border-accent",
-                  !isActive && !isReached && "border-border text-muted"
+                  "min-h-11 w-full text-left text-sm md:text-base",
+                  active && "font-bold text-foreground",
+                  canJump && "text-accent hover:underline underline-offset-4",
+                  !active && !canJump && "text-muted"
                 )}
               >
-                {isReached && !isActive ? (
-                  <Check className="h-4 w-4" aria-hidden />
-                ) : (
-                  i + 1
-                )}
-              </span>
-              <span className="flex flex-col items-start text-left min-w-0">
-                <span className="text-[10px] uppercase tracking-[0.18em] text-muted">
-                  Passo {i + 1}
-                </span>
-                <span
-                  className={cn(
-                    "text-sm font-medium truncate",
-                    isActive ? "text-foreground" : "text-foreground/70"
-                  )}
-                >
-                  {s.label}
-                </span>
-              </span>
-            </button>
-            {i < STEPS.length - 1 && (
-              <span
-                aria-hidden
-                className="hidden md:block flex-1 h-px bg-border mx-1"
-              />
-            )}
-          </li>
-        );
-      })}
-    </ol>
+                {s.label}
+              </button>
+            </li>
+          );
+        })}
+      </ol>
+    </nav>
   );
 }

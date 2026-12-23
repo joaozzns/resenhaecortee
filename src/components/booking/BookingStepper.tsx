@@ -1,10 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { Button } from "@/components/ui/button";
+import { usePathname, useSearchParams } from "next/navigation";
+import { addMinutes } from "date-fns";
+import { fromZonedTime } from "date-fns-tz";
+import { BRT_TZ } from "@/lib/date";
+import { totals } from "@/lib/booking/services";
 import { Stepper } from "./Stepper";
 import { ServicePickerStep } from "./ServicePickerStep";
 import { BarberPickerStep } from "./BarberPickerStep";
@@ -44,8 +45,6 @@ export function BookingStepper({
 }) {
   const pathname = usePathname();
   const params = useSearchParams();
-  const router = useRouter();
-  const reduce = useReducedMotion();
 
   // ----- Hidrata o estado do search params -----
   const initialServices = useMemo(() => {
@@ -66,79 +65,125 @@ export function BookingStepper({
     return barbers.some((x) => x.id === b) ? b : null;
   }, [params, barbers]);
 
-  const [state, setState] = useState<BookingState>(() => ({
-    ...EMPTY_STATE,
-    serviceIds: initialServices,
-    barberId: initialBarber,
-    date: params.get("date"),
-    time: params.get("time"),
-  }));
-
-  const [step, setStep] = useState<StepId>(() => {
-    const requested = params.get("step") as StepId | null;
-    if (requested && STEPS.some((s) => s.id === requested)) return requested;
-    if (initialServices.length === 0) return "servicos";
-    if (!initialBarber) return "barbeiro";
-    return "horario";
+  const [state, setState] = useState<BookingState>(() => {
+    const date = params.get("date");
+    const time = params.get("time");
+    const base = {
+      ...EMPTY_STATE,
+      serviceIds: initialServices,
+      barberId: initialBarber,
+      date: /^\d{4}-\d{2}-\d{2}$/.test(date ?? "") ? date : null,
+    };
+    // Reconstrói o horário vindo do link (home) ou de um refresh. A API
+    // confere de novo se ele continua livre antes de gravar.
+    if (
+      base.date &&
+      /^\d{2}:\d{2}$/.test(time ?? "") &&
+      base.barberId &&
+      initialServices.length > 0
+    ) {
+      const start = fromZonedTime(`${base.date}T${time}:00`, BRT_TZ);
+      if (!Number.isNaN(start.getTime()) && start > new Date()) {
+        const { minutes } = totals(
+          services.filter((s) => initialServices.includes(s.id))
+        );
+        return {
+          ...base,
+          time,
+          startsAtUtc: start.toISOString(),
+          endsAtUtc: addMinutes(start, minutes).toISOString(),
+        };
+      }
+    }
+    return base;
   });
 
-  const [reachedMax, setReachedMax] = useState<number>(() =>
-    Math.max(STEPS.findIndex((s) => s.id === step), 0)
+  /** Um passo só abre se os anteriores estiverem preenchidos. */
+  const isOpen = useCallback(
+    (id: StepId) => {
+      if (id === "servicos") return true;
+      if (state.serviceIds.length === 0) return false;
+      if (id === "barbeiro") return true;
+      if (!state.barberId) return false;
+      if (id === "horario") return true;
+      return !!state.startsAtUtc;
+    },
+    [state]
   );
+
+  const [wanted, setWanted] = useState<StepId>(() => {
+    const requested = params.get("step") as StepId | null;
+    if (requested && STEPS.some((s) => s.id === requested)) return requested;
+    // Sem passo na URL: vai direto para o primeiro que falta preencher
+    if (initialServices.length === 0) return "servicos";
+    if (!initialBarber) return "barbeiro";
+    return state.startsAtUtc ? "confirmar" : "horario";
+  });
+  // Se o passo pedido depende de algo que falta, cai no último possível
+  const step = useMemo<StepId>(() => {
+    if (isOpen(wanted)) return wanted;
+    return [...STEPS].reverse().find((s) => isOpen(s.id))!.id;
+  }, [wanted, isOpen]);
 
   const [success, setSuccess] = useState<{
     id: string;
     cancelToken: string;
+    barberId: string;
   } | null>(null);
 
-  // ----- Sincroniza state → URL (sem disparar navigation visível) -----
+  // ----- Sincroniza estado → URL, sem ida ao servidor -----
+  const urlFor = useCallback(
+    (id: StepId) => {
+      const sp = new URLSearchParams();
+      sp.set("step", id);
+      if (state.serviceIds.length > 0)
+        sp.set("services", state.serviceIds.join(","));
+      if (state.barberId) sp.set("barber", state.barberId);
+      if (state.date) sp.set("date", state.date);
+      if (state.time) sp.set("time", state.time);
+      return `${pathname}?${sp.toString()}`;
+    },
+    [state, pathname]
+  );
+
   useEffect(() => {
     if (success) return;
-    const sp = new URLSearchParams();
-    sp.set("step", step);
-    if (state.serviceIds.length > 0)
-      sp.set("services", state.serviceIds.join(","));
-    if (state.barberId) sp.set("barber", state.barberId);
-    if (state.date) sp.set("date", state.date);
-    if (state.time) sp.set("time", state.time);
-    router.replace(`${pathname}?${sp.toString()}`, { scroll: false });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [state, step, success]);
+    window.history.replaceState(null, "", urlFor(step));
+  }, [urlFor, step, success]);
+
+  // Voltar do celular volta um passo, em vez de sair do agendamento
+  useEffect(() => {
+    const onPop = () => {
+      const id = new URLSearchParams(window.location.search).get("step");
+      if (STEPS.some((s) => s.id === id)) setWanted(id as StepId);
+    };
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, []);
 
   // ----- Derivações -----
   const selectedServices = services.filter((s) =>
     state.serviceIds.includes(s.id)
   );
-  const totalDuration = selectedServices.reduce(
-    (s, x) => s + x.duration_minutes,
-    0
-  );
-
+  const totalDuration = totals(selectedServices).minutes;
   const stepIndex = STEPS.findIndex((s) => s.id === step);
-  const reachedIds = STEPS.slice(0, reachedMax + 1).map((s) => s.id);
+  const reachedIds = STEPS.filter((s) => isOpen(s.id)).map((s) => s.id);
 
   // ----- Ações -----
   const goTo = useCallback(
     (id: StepId) => {
-      setStep(id);
-      const i = STEPS.findIndex((s) => s.id === id);
-      setReachedMax((m) => Math.max(m, i));
-      if (typeof window !== "undefined") {
-        window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
-      }
+      window.history.pushState(null, "", urlFor(id));
+      setWanted(id);
+      window.scrollTo({ top: 0, behavior: "instant" });
     },
-    [reduce]
+    [urlFor]
   );
 
   const next = useCallback(() => {
-    const i = STEPS.findIndex((s) => s.id === step);
-    if (i < STEPS.length - 1) goTo(STEPS[i + 1].id);
-  }, [step, goTo]);
-
-  const prev = useCallback(() => {
-    const i = STEPS.findIndex((s) => s.id === step);
-    if (i > 0) goTo(STEPS[i - 1].id);
-  }, [step, goTo]);
+    // Barbeiro já escolhido (link "Agendar com…"): pula direto ao horário
+    if (step === "servicos" && state.barberId) return goTo("horario");
+    if (stepIndex < STEPS.length - 1) goTo(STEPS[stepIndex + 1].id);
+  }, [step, stepIndex, state.barberId, goTo]);
 
   function toggleService(id: string) {
     setState((prev) => {
@@ -157,14 +202,18 @@ export function BookingStepper({
   }
 
   function selectBarber(id: string) {
-    setState((p) => ({
-      ...p,
-      barberId: id,
-      // Mudança de barbeiro invalida horário (slots de outro)
-      time: null,
-      startsAtUtc: null,
-      endsAtUtc: null,
-    }));
+    if (id !== state.barberId) {
+      setState((p) => ({
+        ...p,
+        barberId: id,
+        // Mudança de barbeiro invalida horário (slots de outro)
+        date: null,
+        time: null,
+        startsAtUtc: null,
+        endsAtUtc: null,
+      }));
+    }
+    goTo("horario");
   }
 
   function selectSlot(date: string, slot: { time: string; startsAtUtc: string; endsAtUtc: string }) {
@@ -177,11 +226,15 @@ export function BookingStepper({
     }));
   }
 
-  function handleSuccess(id: string, cancelToken: string) {
-    setSuccess({ id, cancelToken });
-    if (typeof window !== "undefined") {
-      window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
-    }
+  function handleSuccess(result: {
+    id: string;
+    cancelToken: string;
+    barberId: string;
+  }) {
+    setSuccess(result);
+    // Limpa a URL: recarregar a página não pode levar a marcar de novo
+    window.history.replaceState(null, "", pathname);
+    window.scrollTo({ top: 0, behavior: "instant" });
   }
 
   // ----- Render -----
@@ -190,93 +243,65 @@ export function BookingStepper({
       <BookingSuccess
         appointmentId={success.id}
         cancelToken={success.cancelToken}
+        barberId={success.barberId}
         state={state}
         services={services}
         barbers={barbers}
-        createdAccount={false}
+        loggedIn={!!user}
       />
     );
   }
 
-  const canAdvance =
-    (step === "servicos" && state.serviceIds.length > 0) ||
-    (step === "barbeiro" && !!state.barberId) ||
-    (step === "horario" && !!state.startsAtUtc) ||
-    step === "confirmar";
+  const canAdvance = stepIndex < STEPS.length - 1 && isOpen(STEPS[stepIndex + 1].id);
 
-  const ctaLabel =
-    step === "servicos"
-      ? "Escolher barbeiro"
-      : step === "barbeiro"
-        ? "Escolher horário"
-        : step === "horario"
-          ? "Revisar e confirmar"
-          : "Confirmar";
+  const ctaLabel = step === "servicos" ? "Continuar" : step === "barbeiro" ? "Ver horários" : "Revisar";
 
   return (
-    <div className="space-y-10 pb-32 lg:pb-28">
+    <div className="space-y-8 md:space-y-12 pb-28">
       <Stepper current={step} reached={reachedIds} onJump={goTo} />
 
-      <AnimatePresence mode="wait">
-        <motion.div
-          key={step}
-          initial={reduce ? false : { opacity: 0, x: 24 }}
-          animate={{ opacity: 1, x: 0 }}
-          exit={reduce ? undefined : { opacity: 0, x: -24 }}
-          transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-        >
-          {step === "servicos" && (
-            <ServicePickerStep
-              services={services}
-              selected={state.serviceIds}
-              onToggle={toggleService}
-            />
-          )}
-          {step === "barbeiro" && (
-            <BarberPickerStep
-              barbers={barbers}
-              selected={state.barberId}
-              onSelect={selectBarber}
-            />
-          )}
-          {step === "horario" && state.barberId && totalDuration > 0 && (
-            <DateTimeStep
-              barberId={state.barberId}
-              durationMinutes={totalDuration}
-              selectedDate={state.date}
-              selectedTime={state.time}
-              onSelectSlot={selectSlot}
-            />
-          )}
-          {step === "confirmar" && (
-            <ConfirmStep
-              state={state}
-              services={services}
-              barbers={barbers}
-              user={user}
-              onSuccess={handleSuccess}
-            />
-          )}
-        </motion.div>
-      </AnimatePresence>
-
-      {/* Botão "Voltar" — visível em telas largas inline; mobile fica no footer */}
-      {stepIndex > 0 && (
-        <div className="hidden md:flex">
-          <Button type="button" variant="ghost" size="sm" onClick={prev}>
-            <ArrowLeft className="h-4 w-4" aria-hidden />
-            Voltar
-          </Button>
-        </div>
+      {step === "servicos" && (
+        <ServicePickerStep
+          services={services}
+          selected={state.serviceIds}
+          onToggle={toggleService}
+        />
+      )}
+      {step === "barbeiro" && (
+        <BarberPickerStep
+          barbers={barbers}
+          selected={state.barberId}
+          onSelect={selectBarber}
+        />
+      )}
+      {step === "horario" && state.barberId && (
+        <DateTimeStep
+          barberId={state.barberId}
+          durationMinutes={totalDuration}
+          selectedDate={state.date}
+          selectedTime={state.time}
+          onSelectSlot={selectSlot}
+        />
+      )}
+      {step === "confirmar" && (
+        <ConfirmStep
+          state={state}
+          services={services}
+          barbers={barbers}
+          user={user}
+          onSuccess={handleSuccess}
+          onChangeTime={() => goTo("horario")}
+        />
       )}
 
-      {/* Footer fixo só nos passos 1-3 */}
+      {/* Na confirmação o resumo já está na própria tela */}
       {step !== "confirmar" && (
         <BookingSummaryBar
           services={selectedServices}
           canAdvance={canAdvance}
           ctaLabel={ctaLabel}
           onAdvance={next}
+          onBack={stepIndex > 0 ? () => goTo(STEPS[stepIndex - 1].id) : undefined}
         />
       )}
     </div>

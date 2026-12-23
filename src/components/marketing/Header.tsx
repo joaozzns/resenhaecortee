@@ -13,10 +13,8 @@ import { siteConfig, navLinks } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
 /**
- * Header sticky.
- *  - Translúcido sobre o hero (saturate + blur), sólido após scroll
- *  - Mobile abre drawer fullscreen com transição staggered dos links
- *  - UserMenu placeholder (botões Entrar / Cadastrar) — vira dropdown na Fase 4
+ * Header fixo: transparente sobre o topo, sólido depois do scroll.
+ * "Agendar" fica visível em qualquer tela, inclusive no celular.
  */
 export function Header() {
   const pathname = usePathname();
@@ -31,6 +29,9 @@ export function Header() {
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
+
+  const inBooking =
+    pathname.startsWith("/agendar") || pathname.startsWith("/admin");
 
   // Estado de autenticação — mantém o drawer mobile em sincronia com o login.
   useEffect(() => {
@@ -73,19 +74,19 @@ export function Header() {
             : "bg-transparent border-b border-transparent"
         )}
       >
-        <div className="container-x flex items-center justify-between h-16 md:h-20">
+        <div className="container-x flex items-center justify-between h-[4.5rem] md:h-24">
           <Link
             href="/"
             className="flex items-center group"
-            aria-label="Resenha e Corte — início"
+            aria-label="Resenha e Corte, início"
           >
             <Image
-              src="/logor.png"
-              alt="Barbearia Resenha"
-              width={200}
-              height={200}
+              src="/logo.png"
+              alt="Barbearia Resenha e Corte"
+              width={354}
+              height={268}
               priority
-              className="h-12 md:h-14 w-auto"
+              className="h-12 md:h-16 w-auto"
             />
           </Link>
 
@@ -100,7 +101,7 @@ export function Header() {
                   key={l.href}
                   href={l.href}
                   className={cn(
-                    "relative text-sm font-medium tracking-wide transition-colors",
+                    "relative text-sm font-medium transition-colors",
                     "after:absolute after:left-0 after:-bottom-1 after:h-px after:bg-accent after:transition-all after:duration-300",
                     active
                       ? "text-foreground after:w-full"
@@ -113,24 +114,27 @@ export function Header() {
             })}
           </nav>
 
-          <div className="hidden lg:flex items-center gap-2">
-            <UserMenu />
+          <div className="flex items-center gap-2">
+            <div className="hidden lg:block">
+              <UserMenu />
+            </div>
+            {!inBooking && (
+              <Button asChild size="sm" className="lg:h-11 lg:px-6">
+                <Link href="/agendar">Agendar</Link>
+              </Button>
+            )}
+            <button
+              type="button"
+              onClick={() => setOpen(true)}
+              className="lg:hidden grid place-items-center h-11 w-11 -mr-3 text-foreground"
+              aria-label="Abrir menu"
+              aria-expanded={open}
+            >
+              <Menu className="h-6 w-6" aria-hidden />
+            </button>
           </div>
-
-          <button
-            type="button"
-            onClick={() => setOpen(true)}
-            className="lg:hidden grid place-items-center h-10 w-10 -mr-2 text-foreground"
-            aria-label="Abrir menu"
-            aria-expanded={open}
-          >
-            <Menu className="h-5 w-5" aria-hidden />
-          </button>
         </div>
       </header>
-
-      {/* spacer para evitar que o conteúdo fique sob o header não-transparente */}
-      <div aria-hidden className="h-0" />
 
       <AnimatePresence>
         {open && (
@@ -142,18 +146,18 @@ export function Header() {
             transition={{ duration: 0.25 }}
             className="lg:hidden fixed inset-0 z-50 bg-background/98 backdrop-blur-sm flex flex-col"
           >
-            <div className="container-x flex items-center justify-between h-16">
+            <div className="container-x flex items-center justify-between h-[4.5rem]">
               <Image
-                src="/logor.png"
-                alt="Barbearia Resenha"
-                width={200}
-                height={200}
-                className="h-10 w-auto"
+                src="/logo.png"
+                alt="Barbearia Resenha e Corte"
+                width={354}
+                height={268}
+                className="h-12 w-auto"
               />
               <button
                 type="button"
                 onClick={() => setOpen(false)}
-                className="grid place-items-center h-10 w-10 -mr-2 text-foreground"
+                className="grid place-items-center h-11 w-11 -mr-3 text-foreground"
                 aria-label="Fechar menu"
               >
                 <X className="h-5 w-5" aria-hidden />
@@ -173,8 +177,9 @@ export function Header() {
                 >
                   <Link
                     href={l.href}
+                    onClick={() => setOpen(false)}
                     className={cn(
-                      "block font-display text-4xl py-3 transition-colors",
+                      "block font-display font-bold text-4xl py-2.5 transition-colors",
                       pathname === l.href
                         ? "text-accent"
                         : "text-foreground hover:text-accent"

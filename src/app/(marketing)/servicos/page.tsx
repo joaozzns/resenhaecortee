@@ -1,39 +1,24 @@
 import type { Metadata } from "next";
-import { createClient } from "@/lib/supabase/server";
-import { ServicesCatalog } from "@/components/marketing/ServicesCatalog";
+import { PriceBoard } from "@/components/marketing/PriceBoard";
+import { getCatalog } from "@/lib/catalog";
 
 export const metadata: Metadata = {
-  title: "Serviços",
+  title: "Serviços e preços",
   description:
-    "Cortes, barba, combos e tratamentos da Resenha e Corte. Preços, durações e agendamento online.",
+    "Tabela de preços da Resenha e Corte, em Itabira: corte, barba, sobrancelha, luzes, nevou e mais. Some os serviços e marque pelo site.",
 };
 
 export default async function ServicosPage() {
-  const supabase = await createClient();
-  const { data: services } = await supabase
-    .from("services")
-    .select("*")
-    .eq("active", true)
-    .order("sort_order", { ascending: true });
-
+  const { services } = await getCatalog();
   return (
-    <div className="pt-32 md:pt-40 pb-24 md:pb-32">
-      <div className="container-x">
-        <header className="max-w-3xl mb-14 md:mb-20">
-          <span className="eyebrow flex items-center gap-3">
-            <span className="gold-rule" /> Catálogo
-          </span>
-          <h1 className="mt-5 text-4xl md:text-5xl xl:text-7xl">
-            Serviços e preços.
-          </h1>
-          <p className="mt-6 text-foreground/75 leading-relaxed text-lg">
-            Tudo o que oferecemos no estúdio. Filtre por categoria,
-            confira preço e duração e reserve seu horário em poucos cliques.
-          </p>
-        </header>
-
-        <ServicesCatalog services={services ?? []} />
-      </div>
+    <div className="container-x pt-32 md:pt-44 pb-24 md:pb-32">
+      <h1 className="text-5xl md:text-7xl font-extrabold tracking-[-0.035em]">
+        Tabela de preços
+      </h1>
+      <p className="mt-5 mb-12 md:mb-16 max-w-[52ch] text-lg text-foreground/80">
+        Marque um ou mais serviços e siga direto para os horários livres.
+      </p>
+      <PriceBoard services={services} />
     </div>
   );
 }

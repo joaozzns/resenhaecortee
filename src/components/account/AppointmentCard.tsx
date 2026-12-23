@@ -76,7 +76,7 @@ export function AppointmentCard({
       d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
     const sp = new URLSearchParams({
       action: "TEMPLATE",
-      text: `${siteConfig.name} — ${titleSummary}`,
+      text: `${titleSummary} na ${siteConfig.name}`,
       dates: `${fmt(startsAt)}/${fmt(new Date(appointment.ends_at))}`,
       location: siteConfig.address.full,
     });

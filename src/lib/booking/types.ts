@@ -5,9 +5,9 @@ export type Barber = Tables<"barbers">;
 
 export type StepId = "servicos" | "barbeiro" | "horario" | "confirmar";
 export const STEPS: Array<{ id: StepId; label: string }> = [
-  { id: "servicos", label: "Serviços" },
+  { id: "servicos", label: "Serviço" },
   { id: "barbeiro", label: "Barbeiro" },
-  { id: "horario", label: "Data e horário" },
+  { id: "horario", label: "Horário" },
   { id: "confirmar", label: "Confirmar" },
 ];
 

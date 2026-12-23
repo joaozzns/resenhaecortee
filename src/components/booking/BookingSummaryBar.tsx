@@ -1,80 +1,66 @@
 "use client";
 
-import { ArrowRight, Clock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { Service } from "@/lib/booking/types";
+import { serviceLabel, totals } from "@/lib/booking/services";
 import { formatBRL, formatDuration } from "@/lib/utils";
 
-/**
- * Barra fixa no rodapé exibindo total dinâmico durante os passos 1-3.
- * Não aparece no passo 4 (resumo já está no formulário).
- */
+/** Barra fixa com o total e o próximo passo (passos 1 a 3). */
 export function BookingSummaryBar({
   services,
   canAdvance,
   ctaLabel,
   onAdvance,
+  onBack,
 }: {
   services: Service[];
   canAdvance: boolean;
   ctaLabel: string;
   onAdvance: () => void;
+  onBack?: () => void;
 }) {
-  const totalCents = services.reduce((s, x) => s + x.price_cents, 0);
-  const totalDuration = services.reduce(
-    (s, x) => s + x.duration_minutes,
-    0
-  );
-  const count = services.length;
+  const { cents, minutes } = totals(services);
 
   return (
     <div
       role="region"
       aria-label="Resumo do agendamento"
-      className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-background/95 backdrop-blur-md"
+      className="fixed inset-x-0 bottom-0 z-30 border-t border-border-strong bg-background pb-[env(safe-area-inset-bottom)]"
     >
-      <div className="container-x py-3 sm:py-4 flex items-center justify-between gap-6 sm:gap-8">
-        <div className="min-w-0 flex items-center gap-5 sm:gap-6 text-sm">
-          <div className="hidden md:block">
-            <p className="text-[10px] uppercase tracking-[0.2em] text-muted">
-              Selecionado
-            </p>
-            <p className="font-medium tabular-nums">
-              {count === 0
-                ? "—"
-                : `${count} serviço${count > 1 ? "s" : ""}`}
-            </p>
-          </div>
-          <div className="hidden lg:block">
-            <p className="text-[10px] uppercase tracking-[0.2em] text-muted">
-              Duração
-            </p>
-            <p className="font-medium inline-flex items-center gap-1.5 tabular-nums">
-              <Clock className="h-3 w-3 text-accent" aria-hidden />
-              {totalDuration > 0 ? formatDuration(totalDuration) : "—"}
-            </p>
-          </div>
-          <div className="min-w-0">
-            <p className="text-[10px] uppercase tracking-[0.2em] text-muted">
-              Total
-            </p>
-            <p className="font-display text-lg sm:text-xl text-foreground tabular-nums">
-              {formatBRL(totalCents)}
-            </p>
-          </div>
+      <div className="container-x py-3 flex items-center justify-between gap-4">
+        <div className="min-w-0 leading-tight">
+          {services.length === 0 ? (
+            <p className="text-foreground/70">Marque pelo menos um serviço</p>
+          ) : (
+            <>
+              <p className="text-xl font-bold tabular-nums">{formatBRL(cents)}</p>
+              <p className="text-sm text-foreground/70 truncate">
+                {formatDuration(minutes)},{" "}
+                {services.map((s) => serviceLabel(s.name).name).join(" + ")}
+              </p>
+            </>
+          )}
         </div>
-
-        <Button
-          type="button"
-          size="md"
-          onClick={onAdvance}
-          disabled={!canAdvance}
-          className="shrink-0 h-11 px-4 sm:px-6 text-xs sm:text-sm"
-        >
-          <span className="hidden md:inline">{ctaLabel}</span>
-          <span className="md:hidden">Continuar</span>
-          <ArrowRight className="h-4 w-4" aria-hidden />
-        </Button>
+        <div className="shrink-0 flex items-center gap-2">
+          {onBack && (
+            <Button
+              type="button"
+              variant="ghost"
+              onClick={onBack}
+              className="hidden md:inline-flex h-12"
+            >
+              Voltar
+            </Button>
+          )}
+          <Button
+            type="button"
+            onClick={onAdvance}
+            disabled={!canAdvance}
+            className="h-12"
+          >
+            {ctaLabel}
+          </Button>
+        </div>
       </div>
     </div>
   );

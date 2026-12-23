@@ -51,8 +51,9 @@
   --radius-lg: var(--radius-lg);
 }
 
-* {
-  border-color: var(--border);
+/* Na camada base: fora dela, essa regra vencia todas as utilities border-*. */
+@layer base {
+  *, ::before, ::after { border-color: var(--border); }
 }
 
 html {
@@ -61,6 +62,14 @@ html {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
+  /* O padrão da Syne são algarismos de texto (o 0 parece um "o").
+     Preço e horário precisam dos alinhados. */
+  font-feature-settings: "lnum" 1;
+  scroll-padding-top: 6rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
 }
 
 body {
@@ -133,20 +142,41 @@ h3, h4, h5, h6 {
 
 .eyebrow {
   font-family: var(--font-sans);
-  font-size: 0.75rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.24em;
+  font-size: 0.9375rem;
+  font-weight: 500;
   color: var(--accent);
 }
 
-.gold-rule {
-  display: inline-block;
-  width: 48px;
-  height: 1px;
-  background: var(--accent);
-  vertical-align: middle;
+.gold-rule { display: none; }
+
+/* Listras do poste de barbeiro. Vertical no topo do site, horizontal no
+   progresso do agendamento: sempre a mesma peça, sempre indicando "em uso". */
+.pole {
+  --s: 14px;
+  background-image: repeating-linear-gradient(
+    -45deg,
+    var(--accent) 0 var(--s),
+    var(--background) var(--s) calc(var(--s) * 2),
+    var(--foreground) calc(var(--s) * 2) calc(var(--s) * 3),
+    var(--background) calc(var(--s) * 3) calc(var(--s) * 4)
+  );
+  /* 4 faixas a 45°: o período no eixo é 4s * raiz de 2 */
+  background-size: calc(var(--s) * 5.65685) calc(var(--s) * 5.65685);
+  animation: pole-y 5s linear infinite;
 }
+.pole-x {
+  --s: 5px;
+  animation-name: pole-x;
+  animation-duration: 2.5s;
+}
+@keyframes pole-y { to { background-position: 0 calc(var(--s) * -5.65685); } }
+@keyframes pole-x { to { background-position: calc(var(--s) * 5.65685) 0; } }
+
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
+/* Mapa do Google no tom escuro do site */
+.map-dark { filter: grayscale(1) invert(0.92) contrast(0.88) sepia(0.18); }
 
 :where(a, button, input, textarea, select, [role="button"], [tabindex]):focus-visible {
   outline: 2px solid var(--accent);

@@ -1,13 +1,9 @@
 export const siteConfig = {
   name: "Resenha e Corte",
   shortName: "Resenha",
-  // Três opções testadas, escolhi a primeira por ser mais memorável e
-  // afirmativa. Alternativas:
-  //  - "Tradição renovada, corte por corte."
-  //  - "O ofício do barbeiro, levado a sério."
   tagline: "O corte que define seu estilo.",
   description:
-    "Barbearia premium em Itabira/MG. Cortes, barba e tratamentos com agendamento online.",
+    "Barbearia em Itabira/MG com horário marcado pelo site.",
   city: "Itabira",
   state: "MG",
   address: {
@@ -15,7 +11,7 @@ export const siteConfig = {
     city: "Itabira",
     state: "MG",
     zip: "",
-    full: "Rua Esmeralda, 511 — Itabira, MG",
+    full: "Rua Esmeralda, 511, Itabira, MG",
     mapsEmbed:
       "https://www.google.com/maps?q=Rua+Esmeralda+511+Itabira+MG&output=embed",
     mapsLink: "https://www.google.com/maps/search/?api=1&query=Rua+Esmeralda+511+Itabira+MG",
@@ -30,10 +26,11 @@ export const siteConfig = {
     instagram: "https://instagram.com/resenhaecorte_",
     facebook: "https://facebook.com/resenhaecorte",
   },
+  // days: 0 = domingo ... 6 = sábado
   hours: [
-    { label: "Segunda a Sexta", value: "08h — 20h" },
-    { label: "Sábado", value: "07h — 16h" },
-    { label: "Domingo", value: "Fechado" },
+    { label: "Segunda a sexta", value: "8h às 20h", days: [1, 2, 3, 4, 5] },
+    { label: "Sábado", value: "7h às 16h", days: [6] },
+    { label: "Domingo", value: "Fechado", days: [0] },
   ],
 } as const;
 
@@ -44,58 +41,29 @@ export const navLinks = [
   { label: "Contato", href: "/contato" },
 ] as const;
 
-// Métricas exibidas na faixa de credenciais — inflar números é tentação,
-// mas mantenha realista e ajuste com a barbearia depois do lançamento.
-export const credentials = [
-  { value: "+10", label: "anos de profissão" },
-  { value: "+5.000", label: "clientes atendidos" },
-  { value: "4.9", label: "avaliação no Google" },
-  { value: "Ter–Sáb", label: "agenda aberta" },
-] as const;
+export const whatsappHref = (message: string = siteConfig.whatsappMessage) =>
+  `https://wa.me/${siteConfig.whatsapp}?text=${encodeURIComponent(message)}`;
 
-// Galeria — fotos reais do estúdio. Para adicionar mais, basta soltar
-// o arquivo em public/gallery/ e incluir uma entrada aqui.
+// Galeria: fotos reais. Para adicionar, solte o arquivo em public/gallery/ e
+// inclua aqui. `services` são os nomes no catálogo que resultam nesse visual:
+// o link "Fazer um assim" já leva para o agendamento com eles marcados.
 export const galleryImages = [
   {
+    src: "/gallery/corte3.png",
+    title: "Nevou com degradê",
+    alt: "Cabelo platinado curto com degradê, visto de lado",
+    services: ["Corte", "Nevou (Sem corte)"],
+  },
+  {
     src: "/gallery/corte1.png",
-    alt: "Corte com descoloração platinada e degradê alto",
-    aspect: "portrait" as const,
+    title: "Cacheado com degradê",
+    alt: "Cabelo cacheado volumoso em cima com degradê na lateral",
+    services: ["Corte"],
   },
   {
     src: "/gallery/corte2.png",
-    alt: "Corte cacheado com degradê e shape-up no contorno",
-    aspect: "portrait" as const,
-  },
-  {
-    src: "/gallery/corte3.png",
-    alt: "Corte cacheado moderno com degradê médio",
-    aspect: "portrait" as const,
-  },
-];
-
-export const testimonials = [
-  {
-    quote:
-      "Saí da Resenha como se tivesse passado no alfaiate. Atenção ao detalhe absurda — o Henrique entendeu o que eu queria antes de eu terminar de explicar.",
-    author: "Lucas Andrade",
-    role: "Advogado",
-  },
-  {
-    quote:
-      "Faço o degradê com o Rafael há dois anos. Nunca um corte ficou ruim, nunca passou da hora marcada. Profissional do começo ao fim.",
-    author: "Felipe Moura",
-    role: "Designer",
-  },
-  {
-    quote:
-      "Barba com toalha quente é outra coisa. Saio relaxado e parecendo gente nova. Vale cada minuto que passei lá dentro.",
-    author: "Bruno Caldeira",
-    role: "Engenheiro civil",
-  },
-  {
-    quote:
-      "Levei meu filho de oito anos junto e os dois fomos atendidos com o mesmo cuidado. Lugar que respeita o cliente.",
-    author: "Marcelo Guerra",
-    role: "Cliente desde 2021",
+    title: "Moicano com contorno marcado",
+    alt: "Cabelo crespo com degradê e contorno marcado na testa",
+    services: ["Corte"],
   },
 ];

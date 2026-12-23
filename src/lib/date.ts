@@ -14,3 +14,14 @@ export const BRT_TZ = "America/Sao_Paulo";
 export function fmtBRT(date: Date | string, pattern: string): string {
   return formatInTimeZone(date, BRT_TZ, pattern, { locale: ptBR });
 }
+
+/** "hoje", "amanhã" ou "sexta, 26/12" a partir de "YYYY-MM-DD". */
+export function relativeDay(ymd: string): string {
+  const today = fmtBRT(new Date(), "yyyy-MM-dd");
+  const diff = Math.round(
+    (Date.parse(`${ymd}T12:00:00Z`) - Date.parse(`${today}T12:00:00Z`)) / 864e5
+  );
+  if (diff === 0) return "hoje";
+  if (diff === 1) return "amanhã";
+  return fmtBRT(`${ymd}T12:00:00Z`, "EEEE, dd/MM").replace("-feira", "");
+}

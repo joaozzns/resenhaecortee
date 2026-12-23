@@ -1,80 +1,56 @@
-"use client";
-
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
-import type { Tables } from "@/lib/supabase/types";
-import { cn } from "@/lib/utils";
-import { InstagramIcon } from "./social-icons";
+import { Suspense, type ReactNode } from "react";
+import { Button } from "@/components/ui/button";
+import type { Barber, Service } from "@/lib/booking/types";
+import { bookingHref } from "@/lib/booking/link";
+import { NextOpenings, NextOpeningsSkeleton } from "./NextOpenings";
 
-type Barber = Tables<"barbers">;
-
-/**
- * BarberCard — foto em B&W por padrão, ganha cor no hover.
- * Especialidades aparecem como pequenas tags.
- */
-export function BarberCard({ barber }: { barber: Barber }) {
+/** Barbeiro com foto e os próximos horários livres dele. */
+export function BarberCard({
+  barber,
+  cut,
+  priority = false,
+  children,
+}: {
+  barber: Barber;
+  cut: Service | null;
+  priority?: boolean;
+  children?: ReactNode;
+}) {
+  const first = barber.name.split(" ")[0];
   return (
-    <article className="group">
-      <div className="relative aspect-[4/5] overflow-hidden rounded-sm bg-surface-2">
-        {barber.photo_url ? (
+    <article className="grid sm:grid-cols-[minmax(0,9fr)_minmax(0,11fr)] lg:grid-cols-1 xl:grid-cols-[minmax(0,9fr)_minmax(0,11fr)] gap-6 md:gap-8 items-end">
+      <div className="relative aspect-[4/5] overflow-hidden bg-surface-2">
+        {barber.photo_url && (
           <Image
             src={barber.photo_url}
-            alt={barber.name}
+            alt={`Foto de ${barber.name}`}
             fill
-            sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-            className={cn(
-              "object-cover transition-transform duration-700 ease-[var(--ease-refined)]",
-              "group-hover:scale-[1.04]"
-            )}
+            priority={priority}
+            sizes="(min-width: 1280px) 280px, (min-width: 1024px) 560px, (min-width: 640px) 45vw, 100vw"
+            className="object-cover grayscale contrast-[1.08]"
           />
-        ) : (
-          <div className="absolute inset-0 grid place-items-center text-muted">
-            sem foto
+        )}
+      </div>
+      <div>
+        <h3 className="text-3xl md:text-4xl font-extrabold leading-[1] tracking-[-0.03em]">
+          {barber.name}
+        </h3>
+        {children}
+        {cut && (
+          <div className="mt-5 min-h-[6.25rem]">
+            <Suspense fallback={<NextOpeningsSkeleton />}>
+              <NextOpenings service={cut} barber={barber} />
+            </Suspense>
           </div>
         )}
-        <div
-          aria-hidden
-          className="absolute inset-0 bg-gradient-to-t from-background/85 via-background/30 to-transparent"
-        />
-        {barber.instagram && (
-          <a
-            href={barber.instagram}
-            target="_blank"
-            rel="noreferrer noopener"
-            className="absolute top-4 right-4 grid place-items-center h-9 w-9 rounded-full bg-background/70 text-foreground border border-border hover:bg-accent hover:text-background hover:border-accent transition-colors"
-            aria-label={`Instagram de ${barber.name}`}
-          >
-            <InstagramIcon className="h-4 w-4" />
-          </a>
-        )}
-
-        <div className="absolute inset-x-0 bottom-0 p-5 md:p-6">
-          <h3 className="font-display text-xl md:text-2xl text-foreground">
-            {barber.name}
-          </h3>
-          {barber.specialties.length > 0 && (
-            <ul className="mt-2 flex flex-wrap gap-1.5">
-              {barber.specialties.slice(0, 3).map((spec) => (
-                <li
-                  key={spec}
-                  className="text-[10px] uppercase tracking-[0.18em] text-muted px-2 py-1 border border-border rounded-sm bg-background/60 backdrop-blur-sm"
-                >
-                  {spec}
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
+        <Button asChild variant="outline" className="mt-5 w-full max-w-md">
+          <Link href={bookingHref({ barber: barber.id })}>
+            Agendar com {first}
+          </Link>
+        </Button>
       </div>
-
-      <Link
-        href={`/agendar?barber=${barber.id}`}
-        className="mt-5 inline-flex items-center gap-2 text-sm text-accent hover:gap-3 transition-all duration-300"
-      >
-        Agendar com {barber.name.split(" ")[0]}
-        <ArrowUpRight className="h-4 w-4" aria-hidden />
-      </Link>
     </article>
   );
 }

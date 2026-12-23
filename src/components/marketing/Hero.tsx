@@ -1,108 +1,69 @@
-"use client";
-
-import Image from "next/image";
 import Link from "next/link";
-import { motion, useReducedMotion } from "framer-motion";
-import { ArrowRight } from "lucide-react";
+import { Suspense } from "react";
 import { Button } from "@/components/ui/button";
 import { siteConfig } from "@/lib/site";
+import { findCut } from "@/lib/booking/services";
+import type { Service } from "@/lib/booking/types";
+import { NextOpenings, NextOpeningsSkeleton } from "./NextOpenings";
 
-const HERO_IMAGE =
-  "https://images.unsplash.com/photo-1503951914875-452162b0f3f1?auto=format&fit=crop&w=2400&q=85";
-
-export function Hero() {
-  const reduce = useReducedMotion();
+/**
+ * Topo do site: vídeo real da barbearia e os próximos horários livres.
+ * Quem já sabe o que quer marca daqui, sem passar pelo resto da página.
+ */
+export function Hero({ services }: { services: Service[] }) {
+  const cut = findCut(services);
 
   return (
     <section
       aria-label="Apresentação"
-      className="relative min-h-[100svh] flex items-end overflow-hidden"
+      className="relative lg:grid lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,40vw)] lg:min-h-[min(100svh,980px)]"
     >
-      {/* Imagem de fundo cobrindo a viewport */}
-      <Image
-        src={HERO_IMAGE}
-        alt=""
-        fill
-        priority
-        sizes="100vw"
-        className="object-cover object-center"
-      />
-
-      {/* Camadas de overlay: gradiente vertical + leve viñeta para legibilidade */}
-      <div
-        aria-hidden
-        className="absolute inset-0 bg-gradient-to-t from-background via-background/65 to-background/30"
-      />
-      <div
-        aria-hidden
-        className="absolute inset-0 bg-[radial-gradient(120%_70%_at_50%_30%,transparent_0%,rgba(14,14,14,0.55)_60%,rgba(14,14,14,0.95)_100%)]"
-      />
-
-      <div className="container-x relative z-10 pb-20 md:pb-28 pt-40 md:pt-52">
-        <div className="max-w-3xl">
-          <motion.span
-            initial={reduce ? false : { opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-            className="eyebrow flex items-center gap-3"
-          >
-            <span className="gold-rule" />
-            A 01 de Itabira
-          </motion.span>
-
-          <motion.h1
-            initial={reduce ? false : { opacity: 0, y: 24 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.9, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
-            className="mt-6 font-hero italic text-5xl sm:text-6xl md:text-7xl xl:text-8xl text-foreground tracking-tight leading-[1.02]"
-          >
-            {siteConfig.tagline}
-          </motion.h1>
-
-          <motion.p
-            initial={reduce ? false : { opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.25, ease: [0.22, 1, 0.36, 1] }}
-            className="mt-7 text-lg md:text-xl text-foreground/80 max-w-xl leading-relaxed"
-          >
-            Oferecemos uma experiência exclusiva para quem valoriza estilo,
-            conforto e praticidade. Aqui, você tem acesso aos melhores
-            serviços sempre que precisar, com a qualidade que seu visual
-            merece.
-          </motion.p>
-
-          <motion.div
-            initial={reduce ? false : { opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 0.45, ease: [0.22, 1, 0.36, 1] }}
-            className="mt-10 flex flex-col sm:flex-row gap-3"
-          >
-            <Button asChild size="lg">
-              <Link href="/agendar">
-                Agendar horário
-                <ArrowRight className="h-4 w-4" aria-hidden />
-              </Link>
-            </Button>
-            <Button asChild size="lg" variant="outline">
-              <Link href="/servicos">Conhecer serviços</Link>
-            </Button>
-          </motion.div>
-        </div>
+      <div className="relative h-[42svh] min-h-[280px] lg:h-auto lg:min-h-0 lg:order-3 overflow-hidden bg-surface">
+        <video
+          src="/videos/videojoben.mp4"
+          poster="/videos/poster.jpg"
+          autoPlay
+          loop
+          muted
+          playsInline
+          preload="metadata"
+          aria-label="Joben cortando o cabelo de um cliente na barbearia"
+          className="absolute inset-0 h-full w-full object-cover object-[50%_38%]"
+        />
+        <div
+          aria-hidden
+          className="absolute inset-0 bg-gradient-to-t from-background via-background/10 to-background/60 lg:from-background/50 lg:via-transparent lg:to-background/50"
+        />
       </div>
 
-      {/* Indicador de scroll — pulsa gentil. Marcado aria-hidden por ser puramente decorativo. */}
-      <motion.div
-        aria-hidden
-        initial={reduce ? false : { opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 1.2, duration: 0.8 }}
-        className="absolute bottom-6 left-1/2 -translate-x-1/2 z-10 flex flex-col items-center gap-2"
-      >
-        <span className="text-[10px] tracking-[0.32em] uppercase text-foreground/60">
-          Role
-        </span>
-        <span className="block h-10 w-px bg-gradient-to-b from-accent to-transparent" />
-      </motion.div>
+      <div aria-hidden className="pole hidden lg:block lg:order-2 w-4" />
+
+      <div className="relative -mt-16 lg:mt-0 lg:order-1 flex flex-col justify-end px-5 md:px-8 lg:pl-[max(3rem,calc((100vw-1280px)/2+3rem))] lg:pr-14 pb-14 lg:pb-20 lg:pt-36">
+        <h1 className="font-extrabold text-[clamp(2.6rem,11.5vw,4.5rem)] lg:text-[clamp(3.5rem,5.6vw,6rem)] leading-[0.95] tracking-[-0.035em] text-balance">
+          {siteConfig.tagline}
+        </h1>
+        <p className="mt-5 lg:mt-7 max-w-[34ch] text-base md:text-lg text-foreground/80 leading-relaxed">
+          Corte, barba, freestyle e platinado na Rua Esmeralda, 511, em
+          Itabira.
+        </p>
+
+        <div className="mt-7 flex flex-wrap gap-3">
+          <Button asChild size="lg" className="flex-1 sm:flex-none px-4 sm:px-8">
+            <Link href="/agendar">Agendar horário</Link>
+          </Button>
+          <Button asChild size="lg" variant="outline" className="px-5 sm:px-8">
+            <a href="#servicos">Ver preços</a>
+          </Button>
+        </div>
+
+        {cut && (
+          <div className="mt-9 lg:mt-12 min-h-[6.25rem]">
+            <Suspense fallback={<NextOpeningsSkeleton />}>
+              <NextOpenings service={cut} />
+            </Suspense>
+          </div>
+        )}
+      </div>
     </section>
   );
 }

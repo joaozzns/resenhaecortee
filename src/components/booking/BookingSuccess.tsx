@@ -1,200 +1,156 @@
 "use client";
 
 import Link from "next/link";
-import {
-  ArrowRight,
-  CalendarPlus,
-  CheckCircle2,
-  MessageCircle,
-} from "lucide-react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import type { Service, Barber, BookingState } from "@/lib/booking/types";
-import { siteConfig } from "@/lib/site";
-import { formatBRL } from "@/lib/utils";
+import { serviceLabel, totals } from "@/lib/booking/services";
+import { siteConfig, whatsappHref } from "@/lib/site";
+import { formatBRL, formatDuration } from "@/lib/utils";
 import { fmtBRT } from "@/lib/date";
 
 /**
- * Tela final pós-agendamento. Exibe o número curto do pedido (8 chars do
- * UUID), gera link Google Calendar e link WhatsApp pré-preenchido.
+ * Horário marcado. Quem agenda sem conta só tem este momento para guardar o
+ * link de cancelamento, então ele aparece com destaque e botão de copiar.
  */
 export function BookingSuccess({
   appointmentId,
   cancelToken,
+  barberId,
   state,
   services,
   barbers,
-  createdAccount,
+  loggedIn,
 }: {
   appointmentId: string;
   cancelToken: string;
+  /** Barbeiro gravado, que pode ter sido escolhido pelo sistema. */
+  barberId: string;
   state: BookingState;
   services: Service[];
   barbers: Barber[];
-  createdAccount: boolean;
+  loggedIn: boolean;
 }) {
+  const [copied, setCopied] = useState(false);
   const selected = services.filter((s) => state.serviceIds.includes(s.id));
-  const totalCents = selected.reduce((s, x) => s + x.price_cents, 0);
-  const totalDuration = selected.reduce(
-    (s, x) => s + x.duration_minutes,
-    0
-  );
-  const startsAt = state.startsAtUtc ? new Date(state.startsAtUtc) : null;
-  const endsAt = state.endsAtUtc ? new Date(state.endsAtUtc) : null;
-  const barber =
-    state.barberId && state.barberId !== "any"
-      ? barbers.find((b) => b.id === state.barberId)
-      : null;
-
+  const { cents, minutes } = totals(selected);
+  const startsAt = new Date(state.startsAtUtc!);
+  const endsAt = new Date(state.endsAtUtc!);
+  const barber = barbers.find((b) => b.id === barberId);
   const shortId = appointmentId.slice(0, 8).toUpperCase();
-  const titleSummary = selected.map((s) => s.name).join(" + ");
+  const summary = selected.map((s) => serviceLabel(s.name).name).join(" + ");
+  const cancelPath = `/agendar/cancelar?token=${cancelToken}`;
 
-  const gcalUrl = (() => {
-    if (!startsAt || !endsAt) return null;
-    const fmt = (d: Date) =>
-      d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
-    const params = new URLSearchParams({
+  const stamp = (d: Date) =>
+    d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+  const calendarUrl = `https://www.google.com/calendar/render?${new URLSearchParams(
+    {
       action: "TEMPLATE",
-      text: `${siteConfig.name} — ${titleSummary}`,
-      dates: `${fmt(startsAt)}/${fmt(endsAt)}`,
-      details: `Agendamento #${shortId}\nBarbeiro: ${barber?.name ?? "Sem preferência"}\nTotal: ${formatBRL(totalCents)}`,
+      text: `${summary} na ${siteConfig.name}`,
+      dates: `${stamp(startsAt)}/${stamp(endsAt)}`,
+      details: `Agendamento #${shortId}\nBarbeiro: ${barber?.name ?? "a definir"}\nTotal: ${formatBRL(cents)}`,
       location: siteConfig.address.full,
-    });
-    return `https://www.google.com/calendar/render?${params.toString()}`;
-  })();
+    }
+  )}`;
+  const waUrl = whatsappHref(
+    `Olá! Marquei pelo site: ${summary}, ${fmtBRT(startsAt, "dd/MM 'às' HH:mm")}${barber ? ` com ${barber.name}` : ""}. Agendamento #${shortId}.`
+  );
 
-  const waMessage = startsAt
-    ? `Olá! Confirmei meu agendamento #${shortId} na Resenha e Corte para ${fmtBRT(startsAt, "dd/MM 'às' HH:mm")}. ${titleSummary}.`
-    : `Olá! Confirmei meu agendamento #${shortId} na Resenha e Corte.`;
-  const waUrl = `https://wa.me/${siteConfig.whatsapp}?text=${encodeURIComponent(waMessage)}`;
-  const cancelUrl = `${siteConfig.url}/agendar/cancelar?token=${cancelToken}`;
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(
+        new URL(cancelPath, window.location.origin).toString()
+      );
+      setCopied(true);
+    } catch {
+      setCopied(false);
+    }
+  }
 
   return (
-    <div className="max-w-2xl mx-auto text-center space-y-8">
-      <div className="grid place-items-center">
-        <span className="grid place-items-center h-16 w-16 rounded-full bg-success/15 text-success">
-          <CheckCircle2 className="h-8 w-8" aria-hidden />
-        </span>
-      </div>
+    <div className="max-w-2xl">
+      <div aria-hidden className="pole pole-x h-2" />
+      <h1 className="mt-8 text-5xl md:text-7xl font-extrabold tracking-[-0.035em]">
+        Tá marcado.
+      </h1>
+      <p className="mt-5 text-xl md:text-2xl leading-snug">
+        <strong className="block font-bold first-letter:uppercase">
+          {fmtBRT(startsAt, "EEEE, d 'de' MMMM")}, às {fmtBRT(startsAt, "HH:mm")}
+        </strong>
+        {barber && `Com ${barber.name}`}
+      </p>
 
-      <div className="space-y-3">
-        <span className="eyebrow flex items-center justify-center gap-3">
-          <span className="gold-rule" /> Confirmado <span className="gold-rule" />
-        </span>
-        <h1 className="text-4xl md:text-5xl font-display">
-          Tá marcado.
-        </h1>
-        <p className="text-foreground/75 text-lg leading-relaxed">
-          Anotamos seu horário. Mandamos um e-mail com os detalhes.
-        </p>
-      </div>
-
-      <div className="rounded-[var(--radius-lg)] border border-border bg-surface p-6 md:p-8 text-left space-y-5">
-        <div className="flex items-start justify-between gap-3 flex-wrap">
-          <div>
-            <p className="text-[10px] uppercase tracking-[0.2em] text-muted">
-              Número do pedido
-            </p>
-            <p className="font-display text-2xl text-accent">#{shortId}</p>
+      <dl className="mt-8 border-t border-border-strong">
+        {[
+          ["Serviço", summary],
+          ["Duração", formatDuration(minutes)],
+          ["Total", formatBRL(cents)],
+          ["Endereço", siteConfig.address.full],
+          ["Número", `#${shortId}`],
+        ].map(([k, v]) => (
+          <div
+            key={k}
+            className="py-3 border-b border-border-strong flex justify-between gap-6"
+          >
+            <dt className="text-foreground/65">{k}</dt>
+            <dd className="text-right font-medium tabular-nums">{v}</dd>
           </div>
-          {startsAt && (
-            <div className="text-right">
-              <p className="text-[10px] uppercase tracking-[0.2em] text-muted">
-                Quando
-              </p>
-              <p className="font-display text-xl">
-                {fmtBRT(startsAt, "dd 'de' MMMM")}
-                <span className="text-accent">
-                  {" "}
-                  · {fmtBRT(startsAt, "HH:mm")} BRT
-                </span>
-              </p>
-            </div>
-          )}
-        </div>
+        ))}
+      </dl>
 
-        <hr className="border-border" />
-
-        <ul className="space-y-2 text-sm">
-          {selected.map((s) => (
-            <li key={s.id} className="flex justify-between">
-              <span className="text-foreground/85">{s.name}</span>
-              <span className="text-muted tabular-nums">
-                {formatBRL(s.price_cents)}
-              </span>
-            </li>
-          ))}
-        </ul>
-
-        <hr className="border-border" />
-
-        <dl className="grid grid-cols-2 gap-3 text-sm">
-          <div>
-            <dt className="text-muted">Barbeiro</dt>
-            <dd className="mt-0.5">
-              {barber ? barber.name : "Sem preferência"}
-            </dd>
-          </div>
-          <div className="text-right">
-            <dt className="text-muted">Duração</dt>
-            <dd className="mt-0.5 tabular-nums">{totalDuration} min</dd>
-          </div>
-          <div>
-            <dt className="text-muted">Endereço</dt>
-            <dd className="mt-0.5 text-foreground/85">
-              {siteConfig.address.full}
-            </dd>
-          </div>
-          <div className="text-right">
-            <dt className="text-muted">Total</dt>
-            <dd className="mt-0.5 font-display text-xl text-foreground">
-              {formatBRL(totalCents)}
-            </dd>
-          </div>
-        </dl>
-      </div>
-
-      <div className="grid sm:grid-cols-2 gap-3">
-        {gcalUrl && (
-          <Button asChild variant="outline" size="md">
-            <a href={gcalUrl} target="_blank" rel="noreferrer noopener">
-              <CalendarPlus className="h-4 w-4" aria-hidden />
-              Adicionar ao Google Calendar
-            </a>
-          </Button>
-        )}
-        <Button asChild variant="outline" size="md">
+      <div className="mt-8 grid sm:grid-cols-2 gap-3">
+        <Button asChild className="h-12">
+          <a href={calendarUrl} target="_blank" rel="noreferrer noopener">
+            Salvar no Google Agenda
+          </a>
+        </Button>
+        <Button asChild variant="outline" className="h-12">
           <a href={waUrl} target="_blank" rel="noreferrer noopener">
-            <MessageCircle className="h-4 w-4" aria-hidden />
-            Avisar no WhatsApp
+            Enviar no WhatsApp
           </a>
         </Button>
       </div>
 
-      {createdAccount && (
-        <p className="text-sm text-muted">
-          Enviamos um e-mail para você confirmar a sua nova conta.
-        </p>
-      )}
-
-      <div className="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4 text-sm">
-        <Button asChild variant="primary" size="md" className="w-full sm:w-auto">
-          <Link href="/minha-conta/agendamentos">
-            Ver meus agendamentos
-            <ArrowRight className="h-4 w-4" aria-hidden />
-          </Link>
-        </Button>
-        <Button asChild variant="ghost" size="sm">
-          <Link href="/">Voltar ao site</Link>
-        </Button>
+      <div className="mt-10 bg-surface p-5 md:p-6">
+        <h2 className="text-xl font-bold">Se precisar cancelar</h2>
+        {loggedIn ? (
+          <p className="mt-2 text-foreground/75">
+            Você cancela ou troca o horário em{" "}
+            <Link
+              href="/minha-conta/agendamentos"
+              className="text-accent underline underline-offset-4"
+            >
+              Meus agendamentos
+            </Link>
+            .
+          </p>
+        ) : (
+          <>
+            <p className="mt-2 text-foreground/75">
+              Guarde este link. Ele só aparece agora e é por ele que você
+              cancela sem precisar de conta.
+            </p>
+            <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2">
+              <Button type="button" variant="outline" onClick={copy}>
+                {copied ? "Link copiado" : "Copiar link"}
+              </Button>
+              <a
+                href={cancelPath}
+                className="py-2 text-foreground/75 underline underline-offset-4"
+              >
+                Abrir agora
+              </a>
+            </div>
+          </>
+        )}
       </div>
 
-      <p className="pt-4 text-xs text-muted">
-        Precisa cancelar? Use o link enviado por e-mail ou{" "}
-        <Link href={cancelUrl} className="underline hover:text-accent">
-          clique aqui
-        </Link>
-        .
-      </p>
+      <Link
+        href="/"
+        className="mt-8 inline-block py-2 text-accent underline underline-offset-4"
+      >
+        Voltar ao início
+      </Link>
     </div>
   );
 }

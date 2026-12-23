@@ -5,8 +5,7 @@ import Link from "next/link";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { Loader2, CheckCircle2, UserCircle2, AlertCircle } from "lucide-react";
-import { toast } from "sonner";
+import { Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -14,15 +13,21 @@ import { PhoneInput } from "@/components/auth/PhoneInput";
 import { createClient } from "@/lib/supabase/client";
 import type { Service, Barber, BookingState } from "@/lib/booking/types";
 import type { CurrentUser } from "@/lib/auth/helpers";
+import { serviceLabel, totals } from "@/lib/booking/services";
 import { formatBRL, formatDuration } from "@/lib/utils";
 import { fmtBRT } from "@/lib/date";
+import { StepTitle } from "./StepTitle";
 
 const loggedSchema = z.object({
-  name: z.string().min(3).max(120),
-  email: z.string().email(),
-  phone: z.string().min(14),
+  name: z
+    .string()
+    .trim()
+    .min(3, "Escreva seu nome")
+    .max(120, "Nome muito longo"),
+  email: z.string().trim().email("Confira o e-mail, parece incompleto"),
+  phone: z.string().min(14, "Coloque o celular com DDD"),
   notes: z.string().max(500).optional(),
-  acceptTerms: z.boolean().refine((v) => v === true, "Aceite os termos"),
+  acceptTerms: z.boolean().refine((v) => v === true, "Marque para aceitar os termos"),
 });
 
 type LoggedForm = z.infer<typeof loggedSchema>;
@@ -33,21 +38,23 @@ export function ConfirmStep({
   barbers,
   user,
   onSuccess,
+  onChangeTime,
 }: {
   state: BookingState;
   services: Service[];
   barbers: Barber[];
   user: CurrentUser | null;
-  onSuccess: (id: string, cancelToken: string) => void;
+  onSuccess: (r: {
+    id: string;
+    cancelToken: string;
+    barberId: string;
+  }) => void;
+  onChangeTime: () => void;
 }) {
   const selectedServices = services.filter((s) =>
     state.serviceIds.includes(s.id)
   );
-  const totalCents = selectedServices.reduce((s, x) => s + x.price_cents, 0);
-  const totalDuration = selectedServices.reduce(
-    (s, x) => s + x.duration_minutes,
-    0
-  );
+  const { cents, minutes } = totals(selectedServices);
   const barber =
     state.barberId && state.barberId !== "any"
       ? barbers.find((b) => b.id === state.barberId)
@@ -66,132 +73,126 @@ export function ConfirmStep({
   });
 
   const [submitting, setSubmitting] = useState(false);
-  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [submitError, setSubmitError] = useState<{
+    message: string;
+    /** O horário deixou de estar livre: a saída é escolher outro. */
+    taken: boolean;
+  } | null>(null);
 
   async function submit(values: LoggedForm) {
     if (!state.startsAtUtc) return;
     setSubmitting(true);
     setSubmitError(null);
     try {
-      const body = {
-        serviceIds: state.serviceIds,
-        barberId: state.barberId,
-        startsAtUtc: state.startsAtUtc,
-        client: {
-          name: values.name,
-          email: values.email,
-          phone: values.phone,
-        },
-        notes: values.notes || undefined,
-        acceptTerms: values.acceptTerms,
-      };
       const res = await fetch("/api/appointments", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body),
+        body: JSON.stringify({
+          serviceIds: state.serviceIds,
+          barberId: state.barberId,
+          startsAtUtc: state.startsAtUtc,
+          client: {
+            name: values.name,
+            email: values.email,
+            phone: values.phone,
+          },
+          notes: values.notes || undefined,
+          acceptTerms: values.acceptTerms,
+        }),
       });
-      const json = await res.json();
-      if (!res.ok || !json.ok) {
-        const msg =
-          json?.error ??
-          json?.issues?.formErrors?.[0] ??
-          `Falha (HTTP ${res.status})`;
-        throw new Error(msg);
+      const json = await res.json().catch(() => null);
+      if (!res.ok || !json?.ok) {
+        setSubmitError({
+          message:
+            res.status === 409
+              ? json.error
+              : "Não deu para marcar agora. Tente de novo ou chame no WhatsApp.",
+          taken: res.status === 409,
+        });
+        return;
       }
-      toast.success("Agendamento confirmado.");
-      onSuccess(json.appointment.id, json.appointment.cancelToken);
-    } catch (e) {
-      const msg = e instanceof Error ? e.message : "Erro inesperado.";
-      setSubmitError(msg);
-      toast.error("Não consegui agendar", { description: msg });
+      onSuccess({
+        id: json.appointment.id,
+        cancelToken: json.appointment.cancelToken,
+        barberId: json.appointment.barberId,
+      });
+    } catch {
+      setSubmitError({
+        message: "Sem conexão. Confira sua internet e tente de novo.",
+        taken: false,
+      });
     } finally {
       setSubmitting(false);
     }
   }
 
   return (
-    <div className="space-y-8">
-      <header className="space-y-3">
-        <span className="eyebrow flex items-center gap-3">
-          <span className="gold-rule" /> Passo 4
-        </span>
-        <h2 className="text-3xl md:text-4xl font-display">
-          Última conferida e tá feito.
-        </h2>
-        <p className="text-foreground/70 text-sm md:text-base leading-relaxed max-w-2xl">
-          Revise os dados e confirme. A confirmação é imediata.
-        </p>
-      </header>
+    <div>
+      <StepTitle>Confira e confirme</StepTitle>
 
-      <div className="grid lg:grid-cols-12 gap-8">
-        {/* Resumo (sticky no desktop) */}
-        <aside className="lg:col-span-5 lg:order-2">
-          <div className="lg:sticky lg:top-28 rounded-[var(--radius-lg)] border border-border bg-surface p-6 space-y-5">
-            <h3 className="font-display text-xl">Resumo</h3>
-
-            <ul className="space-y-3">
-              {selectedServices.map((s) => (
-                <li
-                  key={s.id}
-                  className="flex justify-between gap-4 text-sm"
-                >
-                  <span className="text-foreground/85">{s.name}</span>
-                  <span className="text-muted tabular-nums">
-                    {formatBRL(s.price_cents)}
-                  </span>
-                </li>
-              ))}
-            </ul>
-
-            <hr className="border-border" />
-
-            <dl className="space-y-2 text-sm">
-              <div className="flex justify-between">
-                <dt className="text-muted">Duração</dt>
-                <dd>{formatDuration(totalDuration)}</dd>
-              </div>
-              <div className="flex justify-between">
-                <dt className="text-muted">Barbeiro</dt>
-                <dd>{barber ? barber.name : "Sem preferência"}</dd>
-              </div>
-              {startsAtDate && (
-                <div className="flex justify-between">
-                  <dt className="text-muted">Quando</dt>
-                  <dd className="text-right">
-                    {fmtBRT(startsAtDate, "dd 'de' MMM, EEEE")}
-                    <span className="block text-accent">
-                      {fmtBRT(startsAtDate, "HH:mm")} BRT
-                    </span>
-                  </dd>
-                </div>
-              )}
-            </dl>
-
-            <hr className="border-border" />
-            <div className="flex justify-between items-baseline">
-              <span className="text-muted text-sm">Total</span>
-              <span className="font-display text-3xl text-foreground">
-                {formatBRL(totalCents)}
+      <div className="mt-8 grid lg:grid-cols-12 gap-10 lg:gap-16 items-start">
+        <aside className="lg:col-span-5 lg:order-2 lg:sticky lg:top-32 bg-foreground text-background p-6 md:p-7">
+          {startsAtDate && (
+            <p className="text-2xl md:text-3xl font-bold leading-tight tracking-[-0.02em]">
+              <span className="block first-letter:uppercase">
+                {fmtBRT(startsAtDate, "EEEE, d 'de' MMMM")}
               </span>
-            </div>
-          </div>
+              às {fmtBRT(startsAtDate, "HH:mm")}
+            </p>
+          )}
+          <p className="mt-2 text-background/75">
+            {barber ? `Com ${barber.name}` : "Com o barbeiro que estiver livre"}
+            , {formatDuration(minutes)}
+          </p>
+          <button
+            type="button"
+            onClick={onChangeTime}
+            className="mt-1 py-1.5 text-sm font-semibold underline underline-offset-4 decoration-background/40 hover:decoration-background"
+          >
+            Trocar horário
+          </button>
+          <ul className="mt-4 pt-4 border-t border-dashed border-background/40 space-y-2">
+            {selectedServices.map((s) => (
+              <li key={s.id} className="flex justify-between gap-4">
+                <span>{serviceLabel(s.name).name}</span>
+                <span className="tabular-nums">{formatBRL(s.price_cents)}</span>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-4 pt-4 border-t border-dashed border-background/40 flex items-end justify-between">
+            <span className="text-background/75">Total</span>
+            <span className="text-3xl font-bold tabular-nums tracking-[-0.02em]">
+              {formatBRL(cents)}
+            </span>
+          </p>
         </aside>
 
-        {/* Formulário — visitante ou logado */}
         <div className="lg:col-span-7 lg:order-1">
           <BookingForm
             form={loggedForm}
             onSubmit={submit}
             submitting={submitting}
             user={user}
+            error={
+              submitError && (
+                <div
+                  role="alert"
+                  className="border border-danger bg-danger/15 p-4"
+                >
+                  <p>{submitError.message}</p>
+                  {submitError.taken && (
+                    <button
+                      type="button"
+                      onClick={onChangeTime}
+                      className="mt-1 py-1 font-semibold text-accent underline underline-offset-4"
+                    >
+                      Escolher outro horário
+                    </button>
+                  )}
+                </div>
+              )
+            }
           />
-
-          {submitError && (
-            <p className="mt-4 flex items-start gap-2 text-sm text-danger">
-              <AlertCircle className="h-4 w-4 mt-0.5 shrink-0" aria-hidden />
-              {submitError}
-            </p>
-          )}
         </div>
       </div>
     </div>
@@ -207,11 +208,13 @@ function BookingForm({
   onSubmit,
   submitting,
   user,
+  error,
 }: {
   form: ReturnType<typeof useForm<LoggedForm>>;
   onSubmit: (v: LoggedForm) => void;
   submitting: boolean;
   user: CurrentUser | null;
+  error: React.ReactNode;
 }) {
   const {
     register,
@@ -221,9 +224,7 @@ function BookingForm({
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-6" noValidate>
-      <div className="rounded-[var(--radius-lg)] border border-border bg-accent-soft/30 p-4 flex items-center gap-3">
-        <UserCircle2 className="h-6 w-6 text-accent shrink-0" aria-hidden />
-        <div className="flex-1 text-sm">
+      <p className="text-foreground/75">
           {user ? (
             <>
               Agendando como{" "}
@@ -245,45 +246,62 @@ function BookingForm({
             </>
           ) : (
             <>
-              Você não precisa de conta para agendar — é só preencher abaixo.{" "}
-              <Link href="/entrar" className="text-accent hover:underline">
-                Já tem conta? Entrar
+              Não precisa de conta.{" "}
+              <Link
+                href="/entrar"
+                className="text-accent underline underline-offset-4 decoration-accent/40"
+              >
+                Já tenho uma, entrar
               </Link>
             </>
           )}
-        </div>
-      </div>
+      </p>
 
       <div className="grid md:grid-cols-2 gap-4">
         <Field id="name" label="Nome" error={errors.name?.message}>
-          <Input id="name" {...register("name")} />
+          <Input
+            id="name"
+            autoComplete="name"
+            aria-invalid={!!errors.name}
+            {...register("name")}
+          />
         </Field>
         <Field id="phone" label="Celular" error={errors.phone?.message}>
-          <PhoneInput id="phone" {...register("phone")} />
+          <PhoneInput
+            id="phone"
+            aria-invalid={!!errors.phone}
+            {...register("phone")}
+          />
         </Field>
       </div>
       <Field id="email" label="E-mail" error={errors.email?.message}>
-        <Input id="email" type="email" {...register("email")} />
+        <Input
+          id="email"
+          type="email"
+          autoComplete="email"
+          aria-invalid={!!errors.email}
+          {...register("email")}
+        />
       </Field>
 
       <Field id="notes" label="Observações (opcional)" error={errors.notes?.message}>
         <textarea
           id="notes"
-          rows={3}
+          rows={2}
           maxLength={500}
           placeholder="Algo que o barbeiro precise saber"
-          className="w-full rounded-[var(--radius)] bg-surface border border-border px-4 py-3 text-sm focus-visible:border-accent focus-visible:ring-1 focus-visible:ring-accent focus-visible:outline-none"
+          className="w-full rounded-[var(--radius)] bg-surface border border-border px-4 py-3 text-base md:text-sm focus-visible:border-accent focus-visible:ring-1 focus-visible:ring-accent focus-visible:outline-none"
           {...register("notes")}
         />
       </Field>
 
       <Terms register={register} error={errors.acceptTerms?.message} />
 
+      {error}
+
       <Button type="submit" size="lg" className="w-full" disabled={submitting}>
-        {submitting ? (
+        {submitting && (
           <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
-        ) : (
-          <CheckCircle2 className="h-4 w-4" aria-hidden />
         )}
         Confirmar agendamento
       </Button>
@@ -311,7 +329,7 @@ function Field({
       <Label htmlFor={id}>{label}</Label>
       <div className="mt-1.5">{children}</div>
       {error && (
-        <p className="mt-1.5 text-xs text-danger" role="alert">
+        <p className="mt-1.5 text-sm text-[#E58A73]" role="alert">
           {error}
         </p>
       )}
@@ -327,22 +345,22 @@ function Terms({ register, error }: { register: any; error?: string }) {
         <input
           type="checkbox"
           {...register("acceptTerms")}
-          className="mt-1 h-4 w-4 accent-accent"
+          className="mt-0.5 h-5 w-5 shrink-0 accent-accent"
         />
         <span className="text-foreground/85">
           Aceito os{" "}
-          <Link href="/termos" className="text-accent hover:underline">
+          <Link href="/termos" target="_blank" className="text-accent hover:underline">
             termos
           </Link>{" "}
           e a{" "}
-          <Link href="/privacidade" className="text-accent hover:underline">
+          <Link href="/privacidade" target="_blank" className="text-accent hover:underline">
             política de privacidade
           </Link>
           .
         </span>
       </label>
       {error && (
-        <p className="mt-1.5 text-xs text-danger" role="alert">
+        <p className="mt-1.5 text-sm text-[#E58A73]" role="alert">
           {error}
         </p>
       )}

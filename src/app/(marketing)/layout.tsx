@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Header } from "@/components/marketing/Header";
+import { MobileBar } from "@/components/marketing/MobileBar";
 import { Footer } from "@/components/marketing/Footer";
 
 export default function MarketingLayout({
@@ -12,6 +13,7 @@ export default function MarketingLayout({
       <Header />
       <main className="flex-1">{children}</main>
       <Footer />
+      <MobileBar />
     </>
   );
 }

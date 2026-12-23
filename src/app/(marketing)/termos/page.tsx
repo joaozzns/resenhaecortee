@@ -120,7 +120,7 @@ export default function TermosPage() {
               <Link href="/contato" className="text-accent hover:underline">
                 página de contato
               </Link>
-              . {siteConfig.name} — {siteConfig.address.full}.
+              . {siteConfig.name}, {siteConfig.address.full}.
             </p>
           </section>
 

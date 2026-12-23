@@ -92,14 +92,9 @@ export function UserMenu() {
 
   if (!user) {
     return (
-      <div className="flex items-center gap-2">
-        <Button asChild variant="ghost" size="sm">
-          <Link href="/entrar">Entrar</Link>
-        </Button>
-        <Button asChild size="sm">
-          <Link href="/agendar">Agendar</Link>
-        </Button>
-      </div>
+      <Button asChild variant="ghost" size="sm">
+        <Link href="/entrar">Entrar</Link>
+      </Button>
     );
   }
 

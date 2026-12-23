@@ -1,28 +1,12 @@
 "use client";
 
-import { Check, Clock, Sparkles, Scissors, Zap } from "lucide-react";
+import { Check } from "lucide-react";
 import type { Service } from "@/lib/booking/types";
+import { serviceLabel, suggestCut } from "@/lib/booking/services";
 import { cn, formatBRL, formatDuration } from "@/lib/utils";
+import { StepTitle } from "./StepTitle";
 
-const ICON_BY_CATEGORY = {
-  cabelo: Scissors,
-  barba: Zap,
-  combo: Sparkles,
-  tratamento: Sparkles,
-} as const;
-
-const CATEGORY_LABEL = {
-  cabelo: "Cabelo",
-  barba: "Barba",
-  combo: "Combo",
-  tratamento: "Tratamento",
-} as const;
-
-/**
- * Passo 1 — múltipla seleção. Combos contam como um item só.
- * Selecionar um serviço de combo + adicionais é permitido (a barbearia
- * decide se faz sentido), o total apenas soma duração e preço.
- */
+/** Passo 1: um ou mais serviços, em linhas compactas que cabem na tela. */
 export function ServicePickerStep({
   services,
   selected,
@@ -32,25 +16,21 @@ export function ServicePickerStep({
   selected: string[];
   onToggle: (id: string) => void;
 }) {
-  return (
-    <div className="space-y-8">
-      <header className="space-y-3">
-        <span className="eyebrow flex items-center gap-3">
-          <span className="gold-rule" /> Passo 1
-        </span>
-        <h2 className="text-3xl md:text-4xl font-display">
-          Escolha o que vai fazer hoje.
-        </h2>
-        <p className="text-foreground/70 text-sm md:text-base leading-relaxed max-w-2xl">
-          Pode marcar mais de um — somamos duração e preço automaticamente.
-          Combos já incluem múltiplos serviços.
-        </p>
-      </header>
+  const cut = suggestCut(
+    services,
+    services.filter((s) => selected.includes(s.id))
+  );
 
-      <ul className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-5">
+  return (
+    <div>
+      <StepTitle hint="Pode marcar mais de um. Não precisa criar conta.">
+        O que vai fazer?
+      </StepTitle>
+
+      <ul className="mt-6 grid md:grid-cols-2 gap-2">
         {services.map((s) => {
-          const Icon = ICON_BY_CATEGORY[s.category] ?? Scissors;
           const checked = selected.includes(s.id);
+          const { name, note } = serviceLabel(s.name);
           return (
             <li key={s.id}>
               <button
@@ -58,60 +38,54 @@ export function ServicePickerStep({
                 onClick={() => onToggle(s.id)}
                 aria-pressed={checked}
                 className={cn(
-                  "group w-full text-left flex gap-4 sm:gap-5 p-4 sm:p-5 md:p-6 rounded-[var(--radius-lg)]",
-                  "border bg-surface transition-all duration-200 ease-[var(--ease-refined)]",
+                  "h-full w-full flex items-center gap-4 text-left px-4 py-3 md:py-4 rounded-[var(--radius-sm)]",
+                  "border transition-colors duration-150",
                   checked
-                    ? "border-accent bg-accent-soft/40"
-                    : "border-border hover:border-accent/50 hover:bg-surface-2"
+                    ? "border-accent bg-accent-soft"
+                    : "border-border-strong bg-surface hover:border-muted"
                 )}
               >
-                <div className="shrink-0 mt-0.5">
-                  <span
-                    className={cn(
-                      "grid place-items-center h-10 w-10 sm:h-11 sm:w-11 rounded-full border transition-colors",
-                      checked
-                        ? "bg-accent text-background border-accent"
-                        : "border-border-strong text-accent group-hover:border-accent"
-                    )}
-                  >
-                    {checked ? (
-                      <Check className="h-5 w-5" aria-hidden />
-                    ) : (
-                      <Icon className="h-5 w-5" aria-hidden />
-                    )}
-                  </span>
-                </div>
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2 sm:gap-3 text-[10px] uppercase tracking-[0.2em] text-muted">
-                    <span className="truncate">{CATEGORY_LABEL[s.category]}</span>
-                    <span className="h-px w-4 sm:w-5 bg-border shrink-0" />
-                    <span className="inline-flex items-center gap-1.5 shrink-0">
-                      <Clock className="h-3 w-3" aria-hidden />
-                      {formatDuration(s.duration_minutes)}
-                    </span>
-                  </div>
-                  <h3 className="mt-2 text-base sm:text-lg md:text-xl font-display font-semibold">
-                    {s.name}
-                  </h3>
-                  {s.description && (
-                    <p className="mt-1.5 sm:mt-2 text-sm text-muted leading-relaxed line-clamp-2">
-                      {s.description}
-                    </p>
+                <span
+                  aria-hidden
+                  className={cn(
+                    "shrink-0 grid place-items-center h-6 w-6 rounded-[3px] border",
+                    checked
+                      ? "bg-accent border-accent text-background"
+                      : "border-muted"
                   )}
-                  <p className="mt-3 font-display text-lg text-foreground sm:hidden">
-                    {formatBRL(s.price_cents)}
-                  </p>
-                </div>
-                <div className="shrink-0 self-start hidden sm:block">
-                  <span className="font-display text-xl text-foreground">
-                    {formatBRL(s.price_cents)}
+                >
+                  {checked && <Check className="h-4 w-4" strokeWidth={3} />}
+                </span>
+                <span className="flex-1 min-w-0">
+                  <span className="block font-bold text-lg leading-tight">
+                    {name}
                   </span>
-                </div>
+                  <span className="block text-sm leading-snug text-foreground/65">
+                    {formatDuration(s.duration_minutes)}
+                    {note && `, ${note}`}
+                  </span>
+                </span>
+                <span className="font-semibold tabular-nums whitespace-nowrap">
+                  {formatBRL(s.price_cents)}
+                </span>
               </button>
             </li>
           );
         })}
       </ul>
+
+      {cut && (
+        <p className="mt-5 text-foreground/80" role="status">
+          O corte é à parte nesse serviço.{" "}
+          <button
+            type="button"
+            onClick={() => onToggle(cut.id)}
+            className="py-1 text-accent font-semibold underline underline-offset-4"
+          >
+            Somar corte por {formatBRL(cut.price_cents)}
+          </button>
+        </p>
+      )}
     </div>
   );
 }

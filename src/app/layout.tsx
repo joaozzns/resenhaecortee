@@ -1,13 +1,15 @@
 import type { Metadata, Viewport } from "next";
-import { Syne } from "next/font/google";
+import localFont from "next/font/local";
 import { Toaster } from "sonner";
 import "./globals.css";
 
 // Fonte única do site — Syne. É variável (400–800), então uma só instância
-// cobre corpo (peso normal) e títulos (bold).
-const syne = Syne({
+// cobre corpo (peso normal) e títulos (bold). Arquivo local: carrega sem
+// depender do Google Fonts no build e mantém os algarismos alinhados (lnum).
+const syne = localFont({
+  src: "../fonts/syne-latin-wght-normal.woff2",
+  weight: "400 800",
   variable: "--font-syne",
-  subsets: ["latin"],
   display: "swap",
 });
 
@@ -17,11 +19,11 @@ const siteUrl =
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "Resenha e Corte — Barbearia Premium em Itabira",
-    template: "%s · Resenha e Corte",
+    default: "Resenha e Corte, barbearia em Itabira",
+    template: "%s | Resenha e Corte",
   },
   description:
-    "Barbearia premium em Itabira/MG. Cortes, barba e tratamentos com agendamento online. Rua Esmeralda, 511.",
+    "Barbearia em Itabira/MG. Corte, barba, freestyle, luzes e nevou com horário marcado pelo site. Rua Esmeralda, 511.",
   keywords: [
     "barbearia",
     "barbearia premium",
@@ -37,15 +39,17 @@ export const metadata: Metadata = {
     locale: "pt_BR",
     url: siteUrl,
     siteName: "Resenha e Corte",
-    title: "Resenha e Corte — Barbearia Premium em Itabira",
+    title: "Resenha e Corte, barbearia em Itabira",
     description:
-      "O corte que define seu estilo. Agendamento online em poucos cliques.",
+      "O corte que define seu estilo. Veja os horários livres e marque pelo site.",
+    images: [{ url: "/og.jpg", width: 1200, height: 630 }],
   },
   twitter: {
     card: "summary_large_image",
     title: "Resenha e Corte",
     description:
-      "Barbearia premium em Itabira/MG com agendamento online.",
+      "Barbearia em Itabira/MG. Veja os horários livres e marque pelo site.",
+    images: ["/og.jpg"],
   },
   icons: {
     icon: "/favicon.ico",

@@ -129,7 +129,7 @@ export function FavoritesUI({
         <header className="space-y-1">
           <h2 className="font-display text-2xl">Serviços favoritos</h2>
           <p className="text-sm text-muted">
-            Marque os que você costuma fazer — atalho 1-clique nas próximas
+            Marque os que você costuma fazer para achar mais rápido nas próximas
             visitas.
           </p>
         </header>
