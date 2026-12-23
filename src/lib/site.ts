@@ -9,14 +9,14 @@ export const siteConfig = {
   city: "Itabira",
   state: "MG",
   address: {
-    street: "Rua Esmeralda, 511",
+    street: "Rua João Rodrigues Bragança, 33",
     city: "Itabira",
     state: "MG",
     zip: "",
-    full: "Rua Esmeralda, 511, Itabira, MG",
+    full: "Rua João Rodrigues Bragança, 33, Itabira, MG",
     mapsEmbed:
-      "https://www.google.com/maps?q=Rua+Esmeralda+511+Itabira+MG&output=embed",
-    mapsLink: "https://www.google.com/maps/search/?api=1&query=Rua+Esmeralda+511+Itabira+MG",
+      "https://www.google.com/maps?q=Rua+Jo%C3%A3o+Rodrigues+Bragan%C3%A7a+33+Itabira+MG&output=embed",
+    mapsLink: "https://www.google.com/maps/search/?api=1&query=Rua+Jo%C3%A3o+Rodrigues+Bragan%C3%A7a+33+Itabira+MG",
   },
   phone: "+5531987840324",
   phoneDisplay: "(31) 9 8784-0324",

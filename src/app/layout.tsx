@@ -23,7 +23,7 @@ export const metadata: Metadata = {
     template: "%s | Resenha e Corte",
   },
   description:
-    "Barbearia em Itabira/MG. Corte, barba, freestyle, luzes e nevou com horário marcado pelo site. Rua Esmeralda, 511.",
+    "Barbearia em Itabira/MG. Corte, barba, freestyle, luzes e nevou com horário marcado pelo site. Rua João Rodrigues Bragança, 33.",
   keywords: [
     "barbearia",
     "barbearia premium",

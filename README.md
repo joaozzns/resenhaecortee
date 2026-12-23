@@ -1,6 +1,6 @@
 # Resenha e Corte
 
-Site institucional + sistema de agendamento online para a barbearia **Resenha e Corte** — Itabira, MG (Rua Esmeralda, 511).
+Site institucional + sistema de agendamento online para a barbearia **Resenha e Corte** — Itabira, MG (Rua João Rodrigues Bragança, 33).
 
 > **Status:** v1 completa — site institucional, autenticação, sistema de agendamento (com anti double-booking), área do cliente e painel admin. Pronto para deploy.
 

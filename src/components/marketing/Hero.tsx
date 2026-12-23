@@ -46,8 +46,8 @@ export function Hero({ services }: { services: Service[] }) {
             <CutTitle lines={siteConfig.taglineLines} />
           </h1>
         </div>
-        <p className="mt-5 lg:mt-[2.8svh] max-w-[34ch] text-base md:text-lg text-foreground/80 leading-relaxed">
-          Corte, barba, freestyle e platinado na Rua Esmeralda, 511, em
+        <p className="mt-5 lg:mt-[2.8svh] max-w-[42ch] text-base md:text-lg text-pretty text-foreground/80 leading-relaxed">
+          Corte, barba, freestyle e platinado na Rua João Rodrigues Bragança, 33, em
           Itabira.
         </p>
 
