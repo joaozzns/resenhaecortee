@@ -14,7 +14,7 @@ export default function ContatoPage() {
     <>
       <div className="container-x pt-32 md:pt-44 pb-20 md:pb-28 grid lg:grid-cols-12 gap-12 lg:gap-16">
         <header className="lg:col-span-6">
-          <h1 className="text-5xl md:text-7xl font-extrabold tracking-[-0.035em]">
+          <h1 className="text-5xl md:text-8xl font-extrabold leading-[0.95] tracking-[-0.045em]">
             Fale com a gente
           </h1>
           <p className="mt-6 max-w-[44ch] text-lg text-foreground/80 leading-relaxed">

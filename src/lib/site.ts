@@ -46,23 +46,26 @@ export const whatsappHref = (message: string = siteConfig.whatsappMessage) =>
 
 // Galeria: fotos reais. Para adicionar, solte o arquivo em public/gallery/ e
 // inclua aqui. `services` são os nomes no catálogo que resultam nesse visual:
-// o link "Fazer um assim" já leva para o agendamento com eles marcados.
+// o botão "Quero um assim" já leva para o agendamento com eles marcados.
 export const galleryImages = [
   {
     src: "/gallery/corte3.png",
-    title: "Nevou com degradê",
+    title: "Nevou",
+    detail: "Platinado curto com degradê",
     alt: "Cabelo platinado curto com degradê, visto de lado",
     services: ["Corte", "Nevou (Sem corte)"],
   },
   {
     src: "/gallery/corte1.png",
-    title: "Cacheado com degradê",
+    title: "Degradê",
+    detail: "Cacheado em cima, lateral sombreada",
     alt: "Cabelo cacheado volumoso em cima com degradê na lateral",
     services: ["Corte"],
   },
   {
     src: "/gallery/corte2.png",
-    title: "Moicano com contorno marcado",
+    title: "Moicano",
+    detail: "Contorno marcado na testa e na lateral",
     alt: "Cabelo crespo com degradê e contorno marcado na testa",
     services: ["Corte"],
   },

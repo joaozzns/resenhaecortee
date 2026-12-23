@@ -18,9 +18,9 @@ export function TeamSection({
       <div className="container-x">
         <h2
           id="team-heading"
-          className="text-4xl md:text-6xl font-extrabold tracking-[-0.03em]"
+          className="text-5xl md:text-8xl font-extrabold tracking-[-0.045em] text-balance"
         >
-          Quem vai cuidar do seu corte
+          Quem corta aqui
         </h2>
         <div className="mt-10 md:mt-14 grid lg:grid-cols-2 gap-14 lg:gap-12">
           {barbers.map((b) => (

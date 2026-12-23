@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { siteConfig } from "@/lib/site";
 import { findCut } from "@/lib/booking/services";
 import type { Service } from "@/lib/booking/types";
+import { CutTitle } from "./CutTitle";
 import { NextOpenings, NextOpeningsSkeleton } from "./NextOpenings";
 
 /**
@@ -38,9 +39,9 @@ export function Hero({ services }: { services: Service[] }) {
 
       <div aria-hidden className="pole hidden lg:block lg:order-2 w-4" />
 
-      <div className="relative -mt-16 lg:mt-0 lg:order-1 flex flex-col justify-end px-5 md:px-8 lg:pl-[max(3rem,calc((100vw-1280px)/2+3rem))] lg:pr-14 pb-14 lg:pb-20 lg:pt-36">
-        <h1 className="font-extrabold text-[clamp(2.6rem,11.5vw,4.5rem)] lg:text-[clamp(3.5rem,5.6vw,6rem)] leading-[0.95] tracking-[-0.035em] text-balance">
-          {siteConfig.tagline}
+      <div className="relative -mt-24 lg:mt-0 lg:order-1 flex flex-col justify-end px-5 md:px-8 lg:pl-[max(3rem,calc((100vw-1280px)/2+3rem))] lg:pr-8 pb-14 lg:pb-16 lg:pt-32">
+        <h1 className="font-extrabold text-[clamp(2.9rem,14.4vw,6rem)] lg:text-[min(8.1vw,15svh,8.5rem)] leading-[0.92] tracking-[-0.045em] text-balance">
+          <CutTitle>{siteConfig.tagline}</CutTitle>
         </h1>
         <p className="mt-5 lg:mt-7 max-w-[34ch] text-base md:text-lg text-foreground/80 leading-relaxed">
           Corte, barba, freestyle e platinado na Rua Esmeralda, 511, em

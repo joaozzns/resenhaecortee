@@ -3,6 +3,7 @@ import { ServicesSection } from "@/components/marketing/ServicesSection";
 import { GallerySection } from "@/components/marketing/GallerySection";
 import { TeamSection } from "@/components/marketing/TeamSection";
 import { VisitSection } from "@/components/marketing/VisitSection";
+import { ClosingBand } from "@/components/marketing/ClosingBand";
 import { getCatalog } from "@/lib/catalog";
 import { siteConfig } from "@/lib/site";
 
@@ -60,6 +61,7 @@ export default async function HomePage() {
       <GallerySection services={services} />
       <TeamSection barbers={barbers} services={services} />
       <VisitSection />
+      <ClosingBand />
     </>
   );
 }

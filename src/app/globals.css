@@ -201,3 +201,63 @@ h3, h4, h5, h6 {
 }
 @media (min-width: 768px) { .container-x { padding-inline: 2rem; } }
 @media (min-width: 1280px) { .container-x { padding-inline: 3rem; } }
+
+/* =============================================================================
+   Título cortado: duas metades do mesmo texto separadas pela navalha.
+   Na entrada, o fio passa e as metades escorregam. Ao rolar, o corte abre.
+   ============================================================================= */
+.cut { position: relative; display: block; }
+.cut-half { display: block; will-change: transform; }
+.cut-half + .cut-half { position: absolute; inset: 0; }
+.cut-top {
+  clip-path: polygon(-20% -30%, 120% -30%, 120% 25.3%, -20% 74.7%);
+  transform: translate(0.055em, -0.022em);
+  animation: cut-top 0.55s var(--ease-refined) 0.75s backwards;
+}
+.cut-bottom {
+  clip-path: polygon(-20% 74.7%, 120% 25.3%, 120% 130%, -20% 130%);
+  transform: translate(-0.055em, 0.022em);
+  animation: cut-bottom 0.55s var(--ease-refined) 0.75s backwards;
+}
+.cut-blade {
+  position: absolute;
+  inset: 0 -4%;
+  background: var(--accent);
+  clip-path: polygon(0 68%, 100% 32%, 100% 32.9%, 0 68.9%);
+  opacity: 0;
+  animation: cut-blade 0.75s cubic-bezier(0.7, 0, 0.2, 1) 0.3s;
+}
+@keyframes cut-top { from { transform: none; } }
+@keyframes cut-bottom { from { transform: none; } }
+@keyframes cut-blade {
+  0% { opacity: 1; clip-path: polygon(0 68%, 0 68%, 0 68.9%, 0 68.9%); }
+  60% { opacity: 1; clip-path: polygon(0 68%, 100% 32%, 100% 32.9%, 0 68.9%); }
+  100% { opacity: 1; clip-path: polygon(100% 32%, 100% 32%, 100% 32.9%, 100% 32.9%); }
+}
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .cut-open-top, .cut-open-bottom {
+      display: block;
+      animation: linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 75vh;
+    }
+    .cut-open-top { animation-name: cut-open-top; }
+    .cut-open-bottom { animation-name: cut-open-bottom; }
+  }
+}
+.cut-open-bottom { position: absolute; inset: 0; }
+@keyframes cut-open-top { to { translate: 0.5em -0.2em; } }
+@keyframes cut-open-bottom { to { translate: -0.5em 0.2em; } }
+
+/* Borda serrilhada da comanda, como papel destacado do bloco */
+.torn {
+  --t: 7px;
+  padding-bottom: calc(1.75rem + var(--t)) !important;
+  mask:
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg)
+      50% 100% / calc(var(--t) * 2) var(--t) repeat-x,
+    linear-gradient(#000 0 0) 0 0 / 100% calc(100% - var(--t) + 0.5px) no-repeat;
+}
+.ticket-line { animation: ticket-line 0.28s var(--ease-refined); }
+@keyframes ticket-line { from { opacity: 0; transform: translateY(-0.6rem); } }

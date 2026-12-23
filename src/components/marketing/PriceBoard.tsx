@@ -36,7 +36,7 @@ export function PriceBoard({ services }: { services: Service[] }) {
                 )}
               >
                 <span className="min-w-0">
-                  <span className="block font-bold text-xl md:text-[2rem] leading-tight tracking-[-0.02em]">
+                  <span className="block font-bold text-2xl md:text-[2.75rem] leading-[1.05] tracking-[-0.03em]">
                     {name}
                   </span>
                   <span
@@ -70,7 +70,7 @@ export function PriceBoard({ services }: { services: Service[] }) {
       <aside
         aria-live="polite"
         className={cn(
-          "lg:col-span-4 lg:sticky lg:top-32 bg-foreground text-background p-6 md:p-7",
+          "lg:col-span-4 lg:sticky lg:top-32 bg-foreground text-background p-6 md:p-7 torn",
           // No celular a barra fixa já faz esse papel até haver algo marcado
           selected.length === 0 && "hidden lg:block"
         )}
@@ -85,7 +85,7 @@ export function PriceBoard({ services }: { services: Service[] }) {
           <>
             <ul className="mt-4 space-y-2">
               {selected.map((s) => (
-                <li key={s.id} className="flex justify-between gap-4">
+                <li key={s.id} className="ticket-line flex justify-between gap-4">
                   <span>{serviceLabel(s.name).name}</span>
                   <span className="tabular-nums whitespace-nowrap">
                     {formatBRL(s.price_cents)}

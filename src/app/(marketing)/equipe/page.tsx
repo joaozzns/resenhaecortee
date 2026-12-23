@@ -14,7 +14,7 @@ export default async function EquipePage() {
   const { services, barbers } = await getCatalog();
   return (
     <div className="container-x pt-32 md:pt-44 pb-24 md:pb-32">
-      <h1 className="text-5xl md:text-7xl font-extrabold tracking-[-0.035em]">
+      <h1 className="text-5xl md:text-8xl font-extrabold leading-[0.95] tracking-[-0.045em]">
         Quem te atende
       </h1>
       <p className="mt-5 mb-12 md:mb-16 max-w-[52ch] text-lg text-foreground/80">

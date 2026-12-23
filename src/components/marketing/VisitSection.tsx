@@ -14,7 +14,7 @@ export function VisitSection() {
         <div className="px-5 md:px-8 lg:pl-[max(3rem,calc((100vw-1280px)/2+3rem))] lg:pr-16 py-20 md:py-32">
           <h2
             id="visit-heading"
-            className="text-4xl md:text-6xl font-extrabold tracking-[-0.03em] text-balance"
+            className="text-5xl md:text-7xl font-extrabold leading-[0.95] tracking-[-0.045em] text-balance"
           >
             A resenha vem junto com o corte
           </h2>

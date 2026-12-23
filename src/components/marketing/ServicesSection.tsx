@@ -11,7 +11,7 @@ export function ServicesSection({ services }: { services: Service[] }) {
       <div className="container-x">
         <h2
           id="services-heading"
-          className="mb-10 md:mb-14 text-4xl md:text-6xl font-extrabold tracking-[-0.03em]"
+          className="mb-10 md:mb-14 text-5xl md:text-8xl font-extrabold tracking-[-0.045em]"
         >
           Tabela de preços
         </h2>

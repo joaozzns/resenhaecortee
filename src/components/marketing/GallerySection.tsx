@@ -1,107 +1,71 @@
-"use client";
-
 import Image from "next/image";
 import Link from "next/link";
-import { useRef, useState } from "react";
-import { X } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { galleryImages } from "@/lib/site";
 import { bookingHref } from "@/lib/booking/link";
 import { totals } from "@/lib/booking/services";
 import type { Service } from "@/lib/booking/types";
-import { formatBRL } from "@/lib/utils";
+import { formatBRL, formatDuration } from "@/lib/utils";
 
 /**
- * Trabalhos da casa. Cada foto leva para o agendamento com os serviços que
- * dão aquele resultado, já com o preço somado.
+ * Trabalhos da casa em tela cheia, cada um cobrindo o anterior ao rolar.
+ * O botão leva para o agendamento com os serviços que dão aquele resultado.
  */
 export function GallerySection({ services }: { services: Service[] }) {
-  const dialog = useRef<HTMLDialogElement>(null);
-  const [open, setOpen] = useState(0);
-
   return (
-    <section
-      id="galeria"
-      aria-labelledby="gallery-heading"
-      className="py-20 md:py-32 bg-surface overflow-hidden"
-    >
-      <div className="container-x">
-        <h2
-          id="gallery-heading"
-          className="text-4xl md:text-6xl font-extrabold tracking-[-0.03em]"
-        >
-          Saiu da cadeira assim
-        </h2>
-      </div>
-
-      <ul
-        role="list"
-        className="no-scrollbar mt-10 md:mt-14 flex md:grid md:grid-cols-3 gap-3 md:gap-1 overflow-x-auto snap-x snap-mandatory scroll-px-5 px-5 md:px-0"
-      >
-        {galleryImages.map((img, i) => {
+    <section id="galeria" aria-labelledby="gallery-heading">
+      <h2 id="gallery-heading" className="sr-only">
+        Cortes feitos aqui
+      </h2>
+      <ul role="list">
+        {galleryImages.map((img) => {
           const items = services.filter((s) => img.services.includes(s.name));
           // Só mostra preço se todos os serviços do visual existirem no catálogo
           const complete = items.length === img.services.length;
+          const sum = totals(items);
           return (
-            <li key={img.src} className="shrink-0 w-[80vw] md:w-auto snap-start">
-              <button
-                type="button"
-                onClick={() => {
-                  setOpen(i);
-                  dialog.current?.showModal();
-                }}
-                aria-label={`Ampliar foto: ${img.alt}`}
-                className="group relative block w-full aspect-[4/5] overflow-hidden bg-surface-2"
-              >
+            <li
+              key={img.src}
+              className="sticky top-0 h-svh min-h-[560px] overflow-hidden bg-background lg:grid lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,46vw)]"
+            >
+              <div className="absolute inset-0 lg:relative lg:order-3">
                 <Image
                   src={img.src}
                   alt={img.alt}
                   fill
-                  sizes="(min-width: 768px) 34vw, 80vw"
-                  className="object-cover"
+                  sizes="(min-width: 1024px) 46vw, 100vw"
+                  className="object-cover object-[50%_30%]"
                 />
-              </button>
-              <div className="pt-4 md:px-6">
-                <h3 className="text-lg md:text-xl font-bold">{img.title}</h3>
+                <div
+                  aria-hidden
+                  className="absolute inset-0 bg-gradient-to-t from-background from-10% via-background/60 via-35% to-transparent to-60% lg:hidden"
+                />
+              </div>
+              <div aria-hidden className="pole hidden lg:block lg:order-2 w-4" />
+              <div className="relative h-full lg:order-1 flex flex-col justify-end px-5 md:px-8 lg:pl-[max(3rem,calc((100vw-1280px)/2+3rem))] lg:pr-12 pb-28 lg:pb-20">
+                <h3 className="text-[clamp(3rem,15vw,5rem)] lg:text-[clamp(4rem,7.2vw,8rem)] font-extrabold leading-[0.9] tracking-[-0.04em]">
+                  {img.title}
+                </h3>
+                <p className="mt-4 lg:mt-6 text-lg md:text-xl text-foreground/85">
+                  {img.detail}
+                </p>
                 {complete && (
-                  <Link
-                    href={bookingHref({ services: items.map((s) => s.id) })}
-                    className="mt-1 inline-block py-1 text-accent underline underline-offset-4 decoration-accent/40 hover:decoration-accent"
-                  >
-                    Fazer um assim por {formatBRL(totals(items).cents)}
-                  </Link>
+                  <div className="mt-6 lg:mt-10 flex flex-wrap items-center gap-x-6 gap-y-3">
+                    <Button asChild size="lg">
+                      <Link href={bookingHref({ services: items.map((s) => s.id) })}>
+                        Quero um assim
+                      </Link>
+                    </Button>
+                    <p className="font-semibold tabular-nums">
+                      {formatBRL(sum.cents)}, {formatDuration(sum.minutes)}
+                    </p>
+                  </div>
                 )}
               </div>
             </li>
           );
         })}
       </ul>
-
-      <dialog
-        ref={dialog}
-        aria-label={galleryImages[open].title}
-        onClick={(e) => {
-          if (e.target === e.currentTarget) dialog.current?.close();
-        }}
-        className="m-auto max-h-[92dvh] max-w-[min(92vw,42rem)] bg-transparent backdrop:bg-background/90"
-      >
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={galleryImages[open].src}
-          alt={galleryImages[open].alt}
-          width={1200}
-          height={1600}
-          loading="lazy"
-          className="block h-auto w-auto max-h-[92dvh] max-w-full"
-        />
-        <button
-          type="button"
-          onClick={() => dialog.current?.close()}
-          aria-label="Fechar"
-          className="absolute top-3 right-3 grid place-items-center h-11 w-11 rounded-full bg-background text-foreground"
-        >
-          <X className="h-5 w-5" aria-hidden />
-        </button>
-      </dialog>
     </section>
   );
 }
