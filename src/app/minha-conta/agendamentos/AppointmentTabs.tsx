@@ -58,7 +58,7 @@ export function AppointmentTabs({
               {t.label}
               <span
                 className={cn(
-                  "text-[10px] tabular-nums",
+                  "text-xs tabular-nums",
                   active ? "text-background/70" : "text-muted"
                 )}
               >

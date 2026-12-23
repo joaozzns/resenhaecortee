@@ -118,7 +118,7 @@ export default function PrivacidadePage() {
               Para exercer seus direitos ou tirar dúvidas sobre esta política,
               fale com a {siteConfig.name} pelo WhatsApp {siteConfig.phoneDisplay},
               pelo e-mail {siteConfig.email} ou pela{" "}
-              <Link href="/contato" className="text-accent hover:underline">
+              <Link href="/contato" className="text-accent underline underline-offset-4 decoration-accent/40 hover:decoration-accent">
                 página de contato
               </Link>
               .
@@ -127,7 +127,7 @@ export default function PrivacidadePage() {
 
           <p className="pt-4 text-sm text-muted">
             Veja também nossos{" "}
-            <Link href="/termos" className="text-accent hover:underline">
+            <Link href="/termos" className="text-accent underline underline-offset-4 decoration-accent/40 hover:decoration-accent">
               Termos de Uso
             </Link>
             .

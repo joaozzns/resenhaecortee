@@ -15,7 +15,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
     <div className="min-h-svh grid grid-cols-1 lg:grid-cols-2">
       {/* Coluna do formulário */}
       <div className="flex flex-col bg-background">
-        <header className="container-x pt-6 pb-2 flex items-center justify-between">
+        <div className="container-x pt-6 pb-2 flex items-center justify-between">
           <Link
             href="/"
             className="inline-flex items-center gap-2 text-sm text-muted hover:text-foreground transition-colors"
@@ -31,11 +31,11 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
               className="h-10 w-auto"
             />
           </Link>
-        </header>
-
-        <div className="flex-1 grid place-items-center px-6 py-10 md:py-14">
-          <div className="w-full max-w-[420px]">{children}</div>
         </div>
+
+        <main className="flex-1 grid place-items-center px-5 py-10 md:py-14">
+          <div className="w-full max-w-[420px]">{children}</div>
+        </main>
 
         <footer className="container-x py-6 text-xs text-muted">
           © {new Date().getFullYear()} {siteConfig.name}
@@ -58,11 +58,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
         <div className="absolute inset-0 bg-gradient-to-br from-background/85 via-background/40 to-background/80" />
 
         <div className="absolute inset-0 flex flex-col justify-between p-12">
-          <Link
-            href="/"
-            className="inline-flex items-center text-foreground"
-            aria-label="Resenha e Corte, início"
-          >
+          <div>
             <Image
               src="/logo.png"
               alt="Barbearia Resenha e Corte"
@@ -71,7 +67,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
               priority
               className="h-20 w-auto"
             />
-          </Link>
+          </div>
 
           <div className="max-w-md">
             <p className="font-display font-bold text-3xl xl:text-4xl text-foreground leading-snug">

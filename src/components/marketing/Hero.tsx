@@ -17,7 +17,7 @@ export function Hero({ services }: { services: Service[] }) {
   return (
     <section
       aria-label="Apresentação"
-      className="relative lg:grid lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,40vw)] lg:min-h-[min(100svh,980px)]"
+      className="relative lg:grid lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,40vw)] lg:min-h-[min(100svh,1200px)]"
     >
       <div className="relative h-[42svh] min-h-[280px] lg:h-auto lg:min-h-0 lg:order-3 overflow-hidden bg-surface">
         <video
@@ -39,16 +39,19 @@ export function Hero({ services }: { services: Service[] }) {
 
       <div aria-hidden className="pole hidden lg:block lg:order-2 w-4" />
 
-      <div className="relative -mt-24 lg:mt-0 lg:order-1 flex flex-col justify-end px-5 md:px-8 lg:pl-[max(3rem,calc((100vw-1280px)/2+3rem))] lg:pr-8 pb-14 lg:pb-16 lg:pt-32">
-        <h1 className="font-extrabold text-[clamp(2.9rem,14.4vw,6rem)] lg:text-[min(8.1vw,15svh,8.5rem)] leading-[0.92] tracking-[-0.045em] text-balance">
-          <CutTitle>{siteConfig.tagline}</CutTitle>
-        </h1>
-        <p className="mt-5 lg:mt-7 max-w-[34ch] text-base md:text-lg text-foreground/80 leading-relaxed">
+      <div className="relative -mt-24 lg:mt-0 lg:order-1 flex flex-col justify-end px-5 md:px-8 lg:pl-[max(3rem,calc((100vw-1280px)/2+3rem))] lg:pr-8 pb-14 lg:pb-[6svh] lg:pt-[max(6.75rem,12svh)]">
+        {/* Tamanho medido pela coluna (cqw), não pela janela: nunca quebra linha */}
+        <div className="@container">
+          <h1 className="font-extrabold text-[min(16.4cqw,6rem)] lg:text-[min(16.4cqw,14svh,9rem)] leading-[0.92] tracking-[-0.045em]">
+            <CutTitle lines={siteConfig.taglineLines} />
+          </h1>
+        </div>
+        <p className="mt-5 lg:mt-[2.8svh] max-w-[34ch] text-base md:text-lg text-foreground/80 leading-relaxed">
           Corte, barba, freestyle e platinado na Rua Esmeralda, 511, em
           Itabira.
         </p>
 
-        <div className="mt-7 flex flex-wrap gap-3">
+        <div className="mt-7 lg:mt-[3svh] flex flex-wrap gap-3">
           <Button asChild size="lg" className="flex-1 sm:flex-none px-4 sm:px-8">
             <Link href="/agendar">Agendar horário</Link>
           </Button>
@@ -58,7 +61,7 @@ export function Hero({ services }: { services: Service[] }) {
         </div>
 
         {cut && (
-          <div className="mt-9 lg:mt-12 min-h-[6.25rem]">
+          <div className="mt-9 lg:mt-[4svh] min-h-[6.25rem]">
             <Suspense fallback={<NextOpeningsSkeleton />}>
               <NextOpenings service={cut} />
             </Suspense>

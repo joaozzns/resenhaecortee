@@ -22,7 +22,7 @@ export default async function EquipePage() {
       </p>
       <div className="grid lg:grid-cols-2 gap-14 lg:gap-12">
         {barbers.map((b, i) => (
-          <BarberCard key={b.id} barber={b} cut={findCut(services)} priority={i === 0}>
+          <BarberCard key={b.id} barber={b} cut={findCut(services)} priority={i === 0} heading="h2">
             {b.bio && (
               <p className="mt-4 text-foreground/75 leading-relaxed">{b.bio}</p>
             )}
@@ -34,7 +34,7 @@ export default async function EquipePage() {
                 href={b.instagram}
                 target="_blank"
                 rel="noreferrer noopener"
-                className="mt-3 inline-flex items-center gap-2 py-1 text-accent hover:underline underline-offset-4"
+                className="mt-3 inline-flex items-center gap-2 py-1 text-accent underline underline-offset-4 decoration-accent/40 hover:decoration-accent underline-offset-4"
               >
                 <InstagramIcon className="h-4 w-4" /> Instagram
               </a>

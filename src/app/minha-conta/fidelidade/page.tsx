@@ -57,7 +57,7 @@ export default async function FidelidadePage() {
         <CardBody className="py-8 space-y-6">
           <div className="flex items-baseline justify-between gap-4">
             <div>
-              <p className="text-xs uppercase tracking-[0.2em] text-muted">
+              <p className="text-xs text-muted">
                 Saldo atual
               </p>
               <p className="font-display text-5xl text-accent">{points}</p>
@@ -66,7 +66,7 @@ export default async function FidelidadePage() {
               </p>
             </div>
             <div className="text-right">
-              <p className="text-xs uppercase tracking-[0.2em] text-muted">
+              <p className="text-xs text-muted">
                 Próxima recompensa
               </p>
               <p className="font-display text-2xl">{nextReward.label}</p>
@@ -85,7 +85,7 @@ export default async function FidelidadePage() {
                 aria-hidden
               />
             </div>
-            <div className="flex justify-between mt-2 text-[10px] uppercase tracking-[0.2em] text-muted tabular-nums">
+            <div className="flex justify-between mt-2 text-xs text-muted tabular-nums">
               <span>{base}</span>
               <span>{nextReward.points}</span>
             </div>

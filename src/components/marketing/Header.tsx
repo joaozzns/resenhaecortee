@@ -92,7 +92,7 @@ export function Header() {
 
           <nav
             aria-label="Principal"
-            className="hidden lg:flex items-center gap-8"
+            className="hidden lg:flex items-center gap-7 xl:gap-8 ml-10 xl:ml-14 mr-auto"
           >
             {navLinks.map((l) => {
               const active = pathname === l.href;

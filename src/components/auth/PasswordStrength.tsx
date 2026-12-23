@@ -33,7 +33,7 @@ export function PasswordStrength({ value }: { value: string }) {
           />
         ))}
       </ol>
-      <span className="text-[11px] uppercase tracking-[0.18em] text-muted min-w-[60px] text-right">
+      <span className="text-xs text-muted min-w-[60px] text-right">
         {label}
       </span>
     </div>

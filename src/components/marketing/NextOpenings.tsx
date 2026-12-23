@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { getNextOpening, pickSlots } from "@/lib/booking/openings";
+import { getNextOpenings, pickSlots } from "@/lib/booking/openings";
 import { bookingHref } from "@/lib/booking/link";
 import type { Service } from "@/lib/booking/types";
 import { relativeDay } from "@/lib/date";
@@ -12,45 +12,74 @@ import { cn } from "@/lib/utils";
 export async function NextOpenings({
   service,
   barber,
-  count = 4,
 }: {
   service: Service;
   barber?: { id: string; name: string };
-  count?: number;
 }) {
   const barberId = barber?.id ?? "any";
-  const opening = await getNextOpening(barberId, service.duration_minutes);
-  if (!opening) return null;
+  const openings = await getNextOpenings(barberId, service.duration_minutes);
+  if (openings.length === 0) return null;
 
-  const day = relativeDay(opening.date);
+  // Quatro botões no total, somando os dias mostrados
+  const [first, second] = openings;
+  const firstSlots = pickSlots(first.slots, 4);
+  const groups = [
+    { date: first.date, slots: firstSlots, day: relativeDay(first.date) },
+    ...(second
+      ? [
+          {
+            date: second.date,
+            slots: pickSlots(second.slots, 4 - firstSlots.length),
+            day: relativeDay(second.date),
+          },
+        ]
+      : []),
+  ];
+
   return (
     <div>
-      <p className="text-[0.9375rem] text-foreground/70">
-        {barber ? "Livre" : "Livre para corte"}{" "}
-        <strong className="font-semibold text-foreground">{day}</strong>
+      <p className="text-[0.9375rem] text-foreground/80">
+        {groups.length === 1 ? (
+          <>
+            Livre para corte{" "}
+            <strong className="font-semibold text-foreground">
+              {groups[0].day}
+            </strong>
+          </>
+        ) : (
+          "Próximos horários para corte"
+        )}
       </p>
       <ul className="mt-3 grid grid-cols-4 gap-2 max-w-md">
-        {pickSlots(opening.slots, count).map((s) => (
-          <li key={s.time}>
-            <Link
-              href={bookingHref({
-                services: [service.id],
-                barber: barberId,
-                date: opening.date,
-                time: s.time,
-              })}
-              prefetch={false}
-              aria-label={`Agendar corte ${day} às ${s.time}${barber ? ` com ${barber.name}` : ""}`}
-              className={cn(
-                "grid place-items-center h-12 rounded-[var(--radius-sm)] border border-border-strong",
-                "font-semibold tabular-nums transition-colors",
-                "hover:bg-accent hover:border-accent hover:text-background"
-              )}
-            >
-              {s.time}
-            </Link>
-          </li>
-        ))}
+        {groups.flatMap((g) =>
+          g.slots.map((s) => (
+            <li key={g.date + s.time}>
+              <Link
+                href={bookingHref({
+                  services: [service.id],
+                  barber: barberId,
+                  date: g.date,
+                  time: s.time,
+                })}
+                prefetch={false}
+                aria-label={`Agendar corte ${g.day} às ${s.time}${barber ? ` com ${barber.name}` : ""}`}
+                className={cn(
+                  "group/slot flex flex-col items-center justify-center rounded-[var(--radius-sm)] border border-border-strong",
+                  "font-semibold leading-tight tabular-nums transition-colors",
+                  "hover:bg-accent hover:border-accent hover:text-background",
+                  groups.length > 1 ? "h-14" : "h-12"
+                )}
+              >
+                {groups.length > 1 && (
+                  <span className="text-xs font-normal text-foreground/75 group-hover/slot:text-background">
+                    {g.day.split(",")[0]}
+                  </span>
+                )}
+                {s.time}
+              </Link>
+            </li>
+          ))
+        )}
       </ul>
     </div>
   );

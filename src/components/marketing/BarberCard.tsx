@@ -11,11 +11,13 @@ export function BarberCard({
   barber,
   cut,
   priority = false,
+  heading: Heading = "h3",
   children,
 }: {
   barber: Barber;
   cut: Service | null;
   priority?: boolean;
+  heading?: "h2" | "h3";
   children?: ReactNode;
 }) {
   const first = barber.name.split(" ")[0];
@@ -39,9 +41,9 @@ export function BarberCard({
         />
       </div>
       <div className="relative -mt-[0.55em] text-[clamp(2.6rem,11.5vw,4.6rem)]">
-        <h3 className="font-extrabold leading-[0.95] tracking-[-0.045em]">
+        <Heading className="font-extrabold leading-[0.95] tracking-[-0.045em]">
           {barber.name}
-        </h3>
+        </Heading>
       </div>
       <div>
         {children}

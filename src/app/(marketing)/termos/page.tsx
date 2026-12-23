@@ -117,7 +117,7 @@ export default function TermosPage() {
             <p>
               Dúvidas sobre estes Termos? Fale com a gente pelo WhatsApp{" "}
               {siteConfig.phoneDisplay}, pelo e-mail {siteConfig.email} ou pela{" "}
-              <Link href="/contato" className="text-accent hover:underline">
+              <Link href="/contato" className="text-accent underline underline-offset-4 decoration-accent/40 hover:decoration-accent">
                 página de contato
               </Link>
               . {siteConfig.name}, {siteConfig.address.full}.
@@ -126,7 +126,7 @@ export default function TermosPage() {
 
           <p className="pt-4 text-sm text-muted">
             Veja também nossa{" "}
-            <Link href="/privacidade" className="text-accent hover:underline">
+            <Link href="/privacidade" className="text-accent underline underline-offset-4 decoration-accent/40 hover:decoration-accent">
               Política de Privacidade
             </Link>
             .

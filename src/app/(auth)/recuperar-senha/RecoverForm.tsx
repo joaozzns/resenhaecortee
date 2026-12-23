@@ -104,7 +104,7 @@ export function RecoverForm() {
 
       <p className="text-sm text-muted text-center">
         Lembrou a senha?{" "}
-        <Link href="/entrar" className="text-accent hover:underline">
+        <Link href="/entrar" className="text-accent underline underline-offset-4 decoration-accent/40 hover:decoration-accent">
           Voltar para entrar
         </Link>
       </p>

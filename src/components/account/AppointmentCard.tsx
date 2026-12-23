@@ -115,7 +115,7 @@ export function AppointmentCard({
               )}
               aria-hidden
             />
-            <span className="uppercase tracking-[0.18em]">
+            <span className="">
               {STATUS_LABEL[status] ?? status}
             </span>
             <span className="text-muted/60">·</span>
@@ -132,7 +132,7 @@ export function AppointmentCard({
         <div className="flex items-start gap-2">
           <Calendar className="h-4 w-4 text-accent mt-0.5" aria-hidden />
           <div>
-            <dt className="text-[10px] uppercase tracking-[0.18em] text-muted">
+            <dt className="text-xs text-muted">
               Data
             </dt>
             <dd className="mt-0.5">
@@ -143,21 +143,21 @@ export function AppointmentCard({
         <div className="flex items-start gap-2">
           <Clock className="h-4 w-4 text-accent mt-0.5" aria-hidden />
           <div>
-            <dt className="text-[10px] uppercase tracking-[0.18em] text-muted">
+            <dt className="text-xs text-muted">
               Horário
             </dt>
-            <dd className="mt-0.5 tabular-nums">{fmtBRT(startsAt, "HH:mm")} BRT</dd>
+            <dd className="mt-0.5 tabular-nums">{fmtBRT(startsAt, "HH:mm")}</dd>
           </div>
         </div>
         <div>
-          <dt className="text-[10px] uppercase tracking-[0.18em] text-muted">
+          <dt className="text-xs text-muted">
             Barbeiro
           </dt>
           <dd className="mt-0.5">{appointment.barber?.name ?? "—"}</dd>
         </div>
         {!past && (
           <div className="text-right">
-            <dt className="text-[10px] uppercase tracking-[0.18em] text-muted">
+            <dt className="text-xs text-muted">
               Em
             </dt>
             <dd className="mt-0.5 text-accent">
@@ -297,7 +297,7 @@ function RescheduleModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 grid place-items-center p-3 sm:p-4"
+      className="fixed inset-0 z-50 grid grid-cols-[minmax(0,1fr)] place-items-center p-3 sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-label="Reagendar horário"

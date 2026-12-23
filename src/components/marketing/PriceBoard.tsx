@@ -75,7 +75,7 @@ export function PriceBoard({ services }: { services: Service[] }) {
           selected.length === 0 && "hidden lg:block"
         )}
       >
-        <h3 className="text-xl font-bold tracking-[-0.01em]">Sua comanda</h3>
+        <h2 className="text-xl font-bold tracking-[-0.01em]">Sua comanda</h2>
         {selected.length === 0 ? (
           <p className="mt-3 text-background/75 leading-relaxed">
             Toque no que você quer fazer. A gente soma o preço e o tempo de

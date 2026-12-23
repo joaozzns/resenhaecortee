@@ -107,7 +107,6 @@ function LoginForm() {
   return (
     <div className="space-y-7">
       <Header
-        eyebrow="Acesso"
         title="Bem-vindo de volta"
         sub="Entre para acompanhar seus agendamentos e seu histórico."
       />
@@ -148,7 +147,7 @@ function LoginForm() {
           right={
             <Link
               href="/recuperar-senha"
-              className="text-xs text-accent hover:underline normal-case tracking-normal"
+              className="text-xs text-accent underline underline-offset-4 decoration-accent/40 hover:decoration-accent normal-case tracking-normal"
             >
               Esqueci a senha
             </Link>
@@ -205,7 +204,7 @@ function LoginForm() {
         Ainda não tem conta?{" "}
         <Link
           href={`/cadastrar${redirect !== "/minha-conta" ? `?redirect=${encodeURIComponent(redirect)}` : ""}`}
-          className="text-accent hover:underline"
+          className="text-accent underline underline-offset-4 decoration-accent/40 hover:decoration-accent"
         >
           Criar conta
         </Link>
@@ -281,7 +280,6 @@ function SignupForm() {
   return (
     <div className="space-y-7">
       <Header
-        eyebrow="Cadastro"
         title="Crie sua conta"
         sub="Mais rapidez no agendamento, histórico e benefícios para clientes da casa."
       />
@@ -362,11 +360,11 @@ function SignupForm() {
           />
           <span>
             Aceito os{" "}
-            <Link href="/termos" className="text-accent hover:underline">
+            <Link href="/termos" className="text-accent underline underline-offset-4 decoration-accent/40 hover:decoration-accent">
               termos de uso
             </Link>{" "}
             e a{" "}
-            <Link href="/privacidade" className="text-accent hover:underline">
+            <Link href="/privacidade" className="text-accent underline underline-offset-4 decoration-accent/40 hover:decoration-accent">
               política de privacidade
             </Link>
             .
@@ -390,7 +388,7 @@ function SignupForm() {
         Já tem conta?{" "}
         <Link
           href={`/entrar${redirect !== "/minha-conta" ? `?redirect=${encodeURIComponent(redirect)}` : ""}`}
-          className="text-accent hover:underline"
+          className="text-accent underline underline-offset-4 decoration-accent/40 hover:decoration-accent"
         >
           Entrar
         </Link>
@@ -404,20 +402,15 @@ function SignupForm() {
 // ----------------------------------------------------------------------------
 
 function Header({
-  eyebrow,
   title,
   sub,
 }: {
-  eyebrow: string;
   title: string;
   sub: string;
 }) {
   return (
     <header className="space-y-3">
-      <span className="eyebrow flex items-center gap-3">
-        <span className="gold-rule" /> {eyebrow}
-      </span>
-      <h1 className="text-3xl md:text-4xl font-display">{title}</h1>
+      <h1 className="text-4xl md:text-5xl font-extrabold tracking-[-0.035em]">{title}</h1>
       <p className="text-sm text-muted leading-relaxed">{sub}</p>
     </header>
   );
@@ -425,7 +418,7 @@ function Header({
 
 function Divider({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex items-center gap-3 text-[11px] uppercase tracking-[0.2em] text-muted">
+    <div className="flex items-center gap-3 text-xs text-muted">
       <span className="flex-1 h-px bg-border" />
       {children}
       <span className="flex-1 h-px bg-border" />

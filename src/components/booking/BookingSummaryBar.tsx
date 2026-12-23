@@ -15,7 +15,8 @@ export function BookingSummaryBar({
 }: {
   services: Service[];
   canAdvance: boolean;
-  ctaLabel: string;
+  /** Sem rótulo, a barra só mostra o resumo (passo que avança no toque). */
+  ctaLabel: string | null;
   onAdvance: () => void;
   onBack?: () => void;
 }) {
@@ -52,14 +53,16 @@ export function BookingSummaryBar({
               Voltar
             </Button>
           )}
-          <Button
-            type="button"
-            onClick={onAdvance}
-            disabled={!canAdvance}
-            className="h-12"
-          >
-            {ctaLabel}
-          </Button>
+          {ctaLabel && (
+            <Button
+              type="button"
+              onClick={onAdvance}
+              disabled={!canAdvance}
+              className="h-12"
+            >
+              {ctaLabel}
+            </Button>
+          )}
         </div>
       </div>
     </div>

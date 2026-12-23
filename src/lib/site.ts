@@ -2,6 +2,8 @@ export const siteConfig = {
   name: "Resenha e Corte",
   shortName: "Resenha",
   tagline: "O corte que define seu estilo.",
+  // A mesma frase, nas quebras de linha do topo da home
+  taglineLines: ["O corte", "que define", "seu estilo."],
   description:
     "Barbearia em Itabira/MG com horário marcado pelo site.",
   city: "Itabira",

@@ -254,7 +254,14 @@ export function BookingStepper({
 
   const canAdvance = stepIndex < STEPS.length - 1 && isOpen(STEPS[stepIndex + 1].id);
 
-  const ctaLabel = step === "servicos" ? "Continuar" : step === "barbeiro" ? "Ver horários" : "Revisar";
+  const ctaLabel =
+    step === "servicos"
+      ? "Continuar"
+      : step === "horario"
+        ? "Revisar"
+        : state.barberId
+          ? "Ver horários"
+          : null;
 
   return (
     <div className="space-y-8 md:space-y-12 pb-28">
