@@ -45,16 +45,15 @@ const supabase = createClient<Database>(url, key, {
 // Sem `description` — os nomes falam por si na UI.
 // Durações em minutos (múltiplos de 15).
 const SERVICES = [
-  { name: "Corte",                   duration_minutes: 60, price_cents: 3500,  category: "cabelo"     as const, sort_order: 1 },
+  { name: "Corte",                   duration_minutes: 60, price_cents: 4000,  category: "cabelo"     as const, sort_order: 1 },
   { name: "Freestyle",               duration_minutes: 15, price_cents: 500,   category: "cabelo"     as const, sort_order: 2 },
   { name: "Sobrancelha",             duration_minutes: 15, price_cents: 1000,  category: "tratamento" as const, sort_order: 3 },
-  { name: "Barba",                   duration_minutes: 30, price_cents: 2500,  category: "barba"      as const, sort_order: 4 },
-  { name: "Pigmentação",             duration_minutes: 30, price_cents: 2500,  category: "tratamento" as const, sort_order: 5 },
-  { name: "Hidratação",              duration_minutes: 30, price_cents: 3000,  category: "tratamento" as const, sort_order: 6 },
+  { name: "Barba",                   duration_minutes: 30, price_cents: 3000,  category: "barba"      as const, sort_order: 4 },
+  { name: "Pigmentação",             duration_minutes: 30, price_cents: 3000,  category: "tratamento" as const, sort_order: 5 },
   { name: "Relaxamento",             duration_minutes: 45, price_cents: 5000,  category: "tratamento" as const, sort_order: 7 },
-  { name: "Nevou (Sem corte)",       duration_minutes: 60, price_cents: 10000, category: "tratamento" as const, sort_order: 8 },
-  { name: "Luzes (Sem corte)",       duration_minutes: 60, price_cents: 9000,  category: "tratamento" as const, sort_order: 9 },
-  { name: "Colorido (Sem corte)",    duration_minutes: 60, price_cents: 9000,  category: "tratamento" as const, sort_order: 10 },
+  { name: "Nevou (Sem corte)",       duration_minutes: 60, price_cents: 11000, category: "tratamento" as const, sort_order: 8 },
+  { name: "Luzes (Sem corte)",       duration_minutes: 60, price_cents: 10500, category: "tratamento" as const, sort_order: 9 },
+  { name: "Colorido (Sem corte)",    duration_minutes: 60, price_cents: 10500, category: "tratamento" as const, sort_order: 10 },
 ];
 
 const BARBERS = [
