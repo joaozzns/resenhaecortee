@@ -45,7 +45,7 @@ export function VisitSection() {
           <iframe
             title="Mapa da Resenha e Corte"
             src={siteConfig.address.mapsEmbed}
-            className="map-dark absolute inset-0 h-full w-full"
+            className="absolute inset-0 h-full w-full"
             loading="lazy"
             referrerPolicy="no-referrer-when-downgrade"
             allowFullScreen
