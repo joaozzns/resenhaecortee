@@ -42,7 +42,7 @@ export function BarberPickerStep({
                     alt=""
                     fill
                     sizes="(min-width: 1024px) 290px, 45vw"
-                    className="-z-0 object-cover grayscale contrast-[1.08]"
+                    className="object-cover"
                   />
                 )}
               </span>

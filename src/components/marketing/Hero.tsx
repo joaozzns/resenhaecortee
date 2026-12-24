@@ -47,8 +47,8 @@ export function Hero({ services }: { services: Service[] }) {
           </h1>
         </div>
         <p className="mt-5 lg:mt-[2.8svh] max-w-[42ch] text-base md:text-lg text-pretty text-foreground/80 leading-relaxed">
-          Corte, barba, freestyle e platinado na Rua João Rodrigues Bragança, 33, em
-          Itabira.
+          Chegue na hora marcada, sente na cadeira e saia com o visual em dia.
+          Escolha seu horário agora, sem precisar ligar.
         </p>
 
         <div className="mt-7 lg:mt-[3svh] flex flex-wrap gap-3">
