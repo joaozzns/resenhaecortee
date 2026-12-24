@@ -46,7 +46,7 @@ export function Hero({ services }: { services: Service[] }) {
             <CutTitle lines={siteConfig.taglineLines} />
           </h1>
         </div>
-        <p className="mt-5 lg:mt-[2.8svh] max-w-[42ch] text-base md:text-lg text-pretty text-foreground/80 leading-relaxed">
+        <p className="mt-5 lg:mt-[2.8svh] max-w-[42ch] lg:max-w-[37rem] text-base md:text-lg text-pretty text-foreground/80 leading-relaxed">
           Chegue na hora marcada, sente na cadeira e saia com o visual em dia.
           Escolha seu horário agora, sem precisar ligar.
         </p>
