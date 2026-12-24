@@ -264,7 +264,7 @@ export function BookingStepper({
           : null;
 
   return (
-    <div className="space-y-8 md:space-y-12 pb-28">
+    <div className="space-y-6 md:space-y-10 pb-20">
       <Stepper current={step} reached={reachedIds} onJump={goTo} />
 
       {step === "servicos" && (

@@ -18,7 +18,7 @@ export default async function MinhaContaLayout({
   return (
     <>
       <Header />
-      <main className="flex-1 pt-32 md:pt-40 pb-24">
+      <main className="flex-1 pt-28 md:pt-36 pb-14 md:pb-20">
         <div className="container-x">
           <div className="grid lg:grid-cols-12 gap-8 lg:gap-12">
             <aside className="lg:col-span-3">

@@ -19,7 +19,7 @@ export function PriceBoard({ services }: { services: Service[] }) {
 
   return (
     <div className="grid lg:grid-cols-12 gap-x-16 gap-y-10 items-start">
-      <ul className="lg:col-span-8 border-t border-border-strong">
+      <ul className="lg:col-span-8 -mx-3 md:-mx-5 border-t border-border-strong">
         {services.map((s) => {
           const on = selected.some((x) => x.id === s.id);
           const { name, note } = serviceLabel(s.name);

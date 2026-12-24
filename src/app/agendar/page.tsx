@@ -1,7 +1,6 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { Header } from "@/components/marketing/Header";
-import { Footer } from "@/components/marketing/Footer";
 import { BookingStepper } from "@/components/booking/BookingStepper";
 import { getCatalog } from "@/lib/catalog";
 import { getCurrentUser } from "@/lib/auth/helpers";
@@ -14,6 +13,7 @@ export const metadata: Metadata = {
 
 export const dynamic = "force-dynamic";
 
+// Sem rodapé de propósito: o fluxo termina na confirmação, sem distração.
 export default async function AgendarPage() {
   const [{ services, barbers }, user] = await Promise.all([
     getCatalog(),
@@ -23,7 +23,7 @@ export default async function AgendarPage() {
   return (
     <>
       <Header />
-      <main className="flex-1 pt-24 md:pt-36 pb-12">
+      <main className="flex-1 pt-24 md:pt-32 pb-8">
         <div className="container-x">
           <Suspense
             fallback={<div className="text-muted">Carregando agendamento…</div>}
@@ -32,7 +32,6 @@ export default async function AgendarPage() {
           </Suspense>
         </div>
       </main>
-      <Footer />
     </>
   );
 }

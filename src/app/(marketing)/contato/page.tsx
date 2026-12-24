@@ -12,12 +12,12 @@ export const metadata: Metadata = {
 export default function ContatoPage() {
   return (
     <>
-      <div className="container-x pt-32 md:pt-44 pb-20 md:pb-28 grid lg:grid-cols-12 gap-12 lg:gap-16">
+      <div className="container-x pt-28 md:pt-36 pb-14 md:pb-20 grid lg:grid-cols-12 gap-8 lg:gap-16">
         <header className="lg:col-span-6">
-          <h1 className="text-5xl md:text-8xl font-extrabold leading-[0.95] tracking-[-0.045em]">
+          <h1 className="text-5xl md:text-8xl font-bold leading-[0.95] text-balance tracking-[-0.02em]">
             Fale com a gente
           </h1>
-          <p className="mt-6 max-w-[44ch] text-lg text-foreground/80 leading-relaxed">
+          <p className="mt-4 md:mt-5 max-w-[44ch] text-lg text-foreground/80 leading-relaxed">
             Escreva sua dúvida e a mensagem abre pronta no WhatsApp. Se
             preferir ligar, o número é{" "}
             <a

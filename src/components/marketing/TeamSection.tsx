@@ -13,16 +13,16 @@ export function TeamSection({
     <section
       id="equipe"
       aria-labelledby="team-heading"
-      className="py-20 md:py-32"
+      className="py-14 md:py-24"
     >
       <div className="container-x">
         <h2
           id="team-heading"
-          className="text-5xl md:text-8xl font-extrabold tracking-[-0.045em] text-balance"
+          className="text-5xl md:text-8xl font-bold tracking-[-0.02em] text-balance"
         >
           Quem corta aqui
         </h2>
-        <div className="mt-10 md:mt-14 grid lg:grid-cols-2 gap-14 lg:gap-12">
+        <div className="mt-7 md:mt-10 grid lg:grid-cols-2 gap-12">
           {barbers.map((b) => (
             <BarberCard key={b.id} barber={b} cut={findCut(services)} />
           ))}

@@ -11,20 +11,20 @@ export function VisitSection() {
       className="border-t border-border"
     >
       <div className="grid lg:grid-cols-2">
-        <div className="px-5 md:px-8 lg:pl-[max(3rem,calc((100vw-1280px)/2+3rem))] lg:pr-16 py-20 md:py-32">
+        <div className="px-5 md:px-8 edge-l lg:pr-16 py-14 md:py-24">
           <h2
             id="visit-heading"
-            className="text-5xl md:text-7xl font-extrabold leading-[0.95] tracking-[-0.045em] text-balance"
+            className="text-5xl md:text-7xl font-bold leading-[0.95] tracking-[-0.02em] text-balance"
           >
             A resenha vem junto com o corte
           </h2>
-          <address className="not-italic mt-10 text-xl md:text-2xl font-bold leading-snug">
+          <address className="not-italic mt-7 md:mt-8 text-[clamp(1rem,4.7vw,1.25rem)] md:text-2xl whitespace-nowrap font-bold leading-snug">
             {siteConfig.address.street}
             <br />
             {siteConfig.address.city}, {siteConfig.address.state}
           </address>
-          <HoursList className="mt-6 max-w-sm" />
-          <div className="mt-8 flex flex-wrap gap-3">
+          <HoursList className="mt-5 max-w-sm" />
+          <div className="mt-7 flex flex-wrap gap-3">
             <Button asChild>
               <a
                 href={siteConfig.address.mapsLink}

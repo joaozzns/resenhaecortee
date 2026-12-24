@@ -130,7 +130,7 @@ export function ConfirmStep({
     <div>
       <StepTitle>Confira e confirme</StepTitle>
 
-      <div className="mt-8 grid lg:grid-cols-12 gap-10 lg:gap-16 items-start">
+      <div className="mt-6 md:mt-8 grid lg:grid-cols-12 gap-8 lg:gap-16 items-start">
         <aside className="lg:col-span-5 lg:order-2 lg:sticky lg:top-32 bg-foreground text-background p-6 md:p-7 torn">
           {startsAtDate && (
             <p className="text-2xl md:text-3xl font-bold leading-tight tracking-[-0.02em]">

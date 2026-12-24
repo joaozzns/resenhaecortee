@@ -95,16 +95,19 @@ body {
 }
 ::-webkit-scrollbar-thumb:hover { background: var(--accent); }
 
-h1, h2 {
-  font-family: var(--font-display), ui-serif, Georgia, serif;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  line-height: 1.05;
-}
-h3, h4, h5, h6 {
-  font-family: var(--font-sans);
-  font-weight: 600;
-  line-height: 1.2;
+/* Também na camada base, para as utilities de peso e espaçamento valerem. */
+@layer base {
+  h1, h2 {
+    font-family: var(--font-display), ui-serif, Georgia, serif;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.05;
+  }
+  h3, h4, h5, h6 {
+    font-family: var(--font-sans);
+    font-weight: 600;
+    line-height: 1.2;
+  }
 }
 
 /* Classe aplicada em toda a área /admin (ver admin/layout.tsx).
@@ -198,6 +201,12 @@ h3, h4, h5, h6 {
 }
 @media (min-width: 768px) { .container-x { padding-inline: 2rem; } }
 @media (min-width: 1280px) { .container-x { padding-inline: 3rem; } }
+
+/* Seções divididas até a borda da tela: o texto alinha com o .container-x. */
+@media (min-width: 1024px) { .edge-l { padding-left: 2rem; } }
+@media (min-width: 1280px) {
+  .edge-l { padding-left: max(3rem, calc((100vw - 1280px) / 2 + 3rem)); }
+}
 
 /* =============================================================================
    Título cortado: duas metades do mesmo texto separadas pela navalha.

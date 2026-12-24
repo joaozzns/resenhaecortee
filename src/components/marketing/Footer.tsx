@@ -9,7 +9,7 @@ const link =
 export function Footer() {
   return (
     <footer className="border-t border-border bg-background">
-      <div className="container-x py-14 md:py-20 grid grid-cols-2 lg:grid-cols-12 gap-x-8 gap-y-12">
+      <div className="container-x py-10 md:py-14 grid grid-cols-2 lg:grid-cols-12 gap-x-8 gap-y-8">
         <div className="col-span-2 lg:col-span-5">
           <Link href="/" aria-label="Resenha e Corte, início">
             <Image
@@ -17,7 +17,7 @@ export function Footer() {
               alt="Barbearia Resenha e Corte"
               width={354}
               height={268}
-              className="h-28 md:h-32 w-auto"
+              className="h-24 md:h-28 w-auto"
             />
           </Link>
         </div>
@@ -64,7 +64,7 @@ export function Footer() {
               {siteConfig.email}
             </a>
           </li>
-          <li className="mt-4 flex gap-2 -ml-3">
+          <li className="mt-2 flex gap-2 -ml-3">
             <a
               href={siteConfig.social.instagram}
               target="_blank"
@@ -87,7 +87,7 @@ export function Footer() {
         </ul>
       </div>
 
-      <div className="container-x pb-28 lg:pb-8 text-sm text-muted flex flex-wrap gap-x-6 gap-y-2">
+      <div className="container-x pb-28 lg:pb-8 text-sm text-muted flex flex-wrap gap-x-4 gap-y-2">
         <p>
           © {new Date().getFullYear()} {siteConfig.name}
         </p>

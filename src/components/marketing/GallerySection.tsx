@@ -42,8 +42,8 @@ export function GallerySection({ services }: { services: Service[] }) {
                 />
               </div>
               <div aria-hidden className="pole hidden lg:block lg:order-2 w-4" />
-              <div className="relative h-full lg:order-1 flex flex-col justify-end px-5 md:px-8 lg:pl-[max(3rem,calc((100vw-1280px)/2+3rem))] lg:pr-12 pb-28 lg:pb-20">
-                <h3 className="text-[clamp(3rem,15vw,5rem)] lg:text-[clamp(4rem,7.2vw,8rem)] font-extrabold leading-[0.9] tracking-[-0.04em]">
+              <div className="relative h-full lg:order-1 flex flex-col justify-end px-5 md:px-8 edge-l lg:pr-12 pb-28 lg:pb-20">
+                <h3 className="text-[clamp(3rem,15vw,5rem)] lg:text-[clamp(4rem,7.2vw,8rem)] font-semibold leading-[0.9] tracking-[-0.04em]">
                   {img.title}
                 </h3>
                 <p className="mt-4 lg:mt-6 text-lg md:text-xl text-foreground/85">

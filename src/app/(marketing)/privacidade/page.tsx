@@ -12,9 +12,9 @@ const UPDATED = "23 de setembro de 2026";
 
 export default function PrivacidadePage() {
   return (
-    <div className="pt-32 md:pt-40 pb-24 md:pb-32">
+    <div className="pt-28 md:pt-36 pb-14 md:pb-20">
       <div className="container-x">
-        <header className="max-w-3xl mb-12 md:mb-16">
+        <header className="max-w-3xl mb-8 md:mb-10">
           <span className="eyebrow flex items-center gap-3">
             <span className="gold-rule" /> Privacidade
           </span>

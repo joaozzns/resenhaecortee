@@ -9,7 +9,7 @@ export function StepTitle({
 }) {
   return (
     <header>
-      <h1 className="text-3xl md:text-5xl font-extrabold tracking-[-0.03em]">
+      <h1 className="text-3xl md:text-5xl font-bold tracking-[-0.02em]">
         {children}
       </h1>
       {hint && <p className="mt-2 md:mt-3 text-foreground/70">{hint}</p>}

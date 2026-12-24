@@ -11,11 +11,11 @@ export const metadata: Metadata = {
 export default async function ServicosPage() {
   const { services } = await getCatalog();
   return (
-    <div className="container-x pt-32 md:pt-44 pb-24 md:pb-32">
-      <h1 className="text-5xl md:text-8xl font-extrabold leading-[0.95] tracking-[-0.045em]">
+    <div className="container-x pt-28 md:pt-36 pb-14 md:pb-20">
+      <h1 className="text-5xl md:text-8xl font-bold leading-[0.95] tracking-[-0.02em]">
         Tabela de preços
       </h1>
-      <p className="mt-5 mb-12 md:mb-16 max-w-[52ch] text-lg text-foreground/80">
+      <p className="mt-4 mb-8 md:mb-12 max-w-[52ch] text-lg text-foreground/80">
         Marque um ou mais serviços e siga direto para os horários livres.
       </p>
       <PriceBoard services={services} />

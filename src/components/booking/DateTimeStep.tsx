@@ -154,7 +154,7 @@ export function DateTimeStep({
             {days.map((d, i) => {
               const on = d.date === date;
               const full = d.slots.length === 0;
-              const status = d.closed ? "fechado" : full ? "cheio" : null;
+              const status = d.closed ? "fechado" : full ? "sem vaga" : null;
               return (
                 <li key={d.date} className="shrink-0">
                   <button
@@ -176,7 +176,7 @@ export function DateTimeStep({
                     <span className="text-sm leading-none">
                       {i === 0
                         ? "hoje"
-                        : fmtBRT(noon(d.date), "EEE").replace(".", "")}
+                        : fmtBRT(noon(d.date), "EEEE").slice(0, 3)}
                     </span>
                     <span
                       className={cn(
@@ -230,7 +230,7 @@ export function DateTimeStep({
           )}
 
           {date && (
-            <div className="mt-8" aria-live="polite">
+            <div className="mt-7" aria-live="polite">
               <h2 className="mb-5 text-xl md:text-2xl font-bold first-letter:uppercase">
                 {fmtBRT(noon(date), "EEEE, d 'de' MMMM")}
               </h2>

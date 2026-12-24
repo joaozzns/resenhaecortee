@@ -49,9 +49,9 @@ export default async function CancelByTokenPage({
   return (
     <>
       <Header />
-      <main className="flex-1 pt-32 md:pt-44 pb-24">
+      <main className="flex-1 pt-28 md:pt-36 pb-14 md:pb-20">
         <div className="container-x">
-          <h1 className="max-w-3xl text-4xl md:text-6xl font-extrabold tracking-[-0.03em]">
+          <h1 className="max-w-3xl text-4xl md:text-6xl font-bold tracking-[-0.02em]">
             {title}
           </h1>
           <p className="mt-5 max-w-[52ch] text-lg text-foreground/80">

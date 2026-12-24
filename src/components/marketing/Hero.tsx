@@ -39,10 +39,10 @@ export function Hero({ services }: { services: Service[] }) {
 
       <div aria-hidden className="pole hidden lg:block lg:order-2 w-4" />
 
-      <div className="relative -mt-24 lg:mt-0 lg:order-1 flex flex-col justify-end px-5 md:px-8 lg:pl-[max(3rem,calc((100vw-1280px)/2+3rem))] lg:pr-8 pb-14 lg:pb-[6svh] lg:pt-[max(6.75rem,12svh)]">
+      <div className="relative -mt-24 lg:mt-0 lg:order-1 flex flex-col justify-end px-5 md:px-8 edge-l lg:pr-8 pb-6 lg:pb-[6svh] lg:pt-[max(6.75rem,12svh)]">
         {/* Tamanho medido pela coluna (cqw), não pela janela: nunca quebra linha */}
         <div className="@container">
-          <h1 className="font-extrabold text-[min(16.4cqw,6rem)] lg:text-[min(16.4cqw,14svh,9rem)] leading-[0.92] tracking-[-0.045em]">
+          <h1 className="font-bold text-[min(16.4cqw,6rem)] lg:text-[min(16.4cqw,14svh,9rem)] leading-[0.92] tracking-[-0.02em]">
             <CutTitle lines={siteConfig.taglineLines} />
           </h1>
         </div>
@@ -61,7 +61,7 @@ export function Hero({ services }: { services: Service[] }) {
         </div>
 
         {cut && (
-          <div className="mt-9 lg:mt-[4svh] min-h-[6.25rem]">
+          <div className="mt-9 lg:mt-[4svh] min-h-[5.25rem]">
             <Suspense fallback={<NextOpeningsSkeleton />}>
               <NextOpenings service={cut} />
             </Suspense>

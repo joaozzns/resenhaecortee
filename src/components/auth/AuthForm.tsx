@@ -410,7 +410,7 @@ function Header({
 }) {
   return (
     <header className="space-y-3">
-      <h1 className="text-4xl md:text-5xl font-extrabold tracking-[-0.035em]">{title}</h1>
+      <h1 className="text-4xl md:text-5xl font-bold tracking-[-0.02em]">{title}</h1>
       <p className="text-sm text-muted leading-relaxed">{sub}</p>
     </header>
   );

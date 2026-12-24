@@ -6,12 +6,12 @@ export function ServicesSection({ services }: { services: Service[] }) {
     <section
       id="servicos"
       aria-labelledby="services-heading"
-      className="py-20 md:py-32"
+      className="py-14 md:py-24"
     >
       <div className="container-x">
         <h2
           id="services-heading"
-          className="mb-10 md:mb-14 text-5xl md:text-8xl font-extrabold tracking-[-0.045em]"
+          className="mb-7 md:mb-10 text-5xl md:text-8xl font-bold tracking-[-0.02em]"
         >
           Tabela de preços
         </h2>

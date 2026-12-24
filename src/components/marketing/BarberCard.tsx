@@ -41,14 +41,14 @@ export function BarberCard({
         />
       </div>
       <div className="relative -mt-[0.55em] text-[min(10.4vw,4.1rem)] lg:text-[min(5.1vw,4.1rem)]">
-        <Heading className="font-extrabold leading-[0.95] tracking-[-0.045em]">
+        <Heading className="font-semibold leading-[0.95] tracking-[-0.045em]">
           {barber.name}
         </Heading>
       </div>
       <div>
         {children}
         {cut && (
-          <div className="mt-5 min-h-[6.25rem]">
+          <div className="mt-5 min-h-[5.25rem]">
             <Suspense fallback={<NextOpeningsSkeleton />}>
               <NextOpenings service={cut} barber={barber} />
             </Suspense>

@@ -7,8 +7,8 @@ export default function NotFound() {
   return (
     <>
       <Header />
-      <main className="flex-1 container-x pt-36 md:pt-48 pb-24 md:pb-32">
-        <h1 className="text-5xl md:text-8xl font-extrabold leading-[0.95] tracking-[-0.045em]">
+      <main className="flex-1 container-x pt-28 md:pt-36 pb-14 md:pb-20">
+        <h1 className="text-5xl md:text-8xl font-bold leading-[0.95] tracking-[-0.02em]">
           Página não encontrada
         </h1>
         <p className="mt-6 max-w-[44ch] text-lg text-foreground/80">

@@ -70,7 +70,7 @@ export function BookingSuccess({
   return (
     <div className="max-w-2xl">
       <div aria-hidden className="pole pole-x h-2" />
-      <h1 className="mt-8 text-5xl md:text-7xl font-extrabold tracking-[-0.035em]">
+      <h1 className="mt-8 text-5xl md:text-7xl font-bold tracking-[-0.02em]">
         Tá marcado.
       </h1>
       <p className="mt-5 text-xl md:text-2xl leading-snug">
