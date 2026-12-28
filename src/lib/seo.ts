@@ -130,11 +130,7 @@ export function businessLd(services: Service[], barbers: Barber[]) {
     potentialAction: {
       "@type": "ReserveAction",
       name: "Agendar horário",
-      target: {
-        "@type": "EntryPoint",
-        urlTemplate: abs("/agendar"),
-        inLanguage: "pt-BR",
-      },
+      target: { "@type": "EntryPoint", urlTemplate: abs("/agendar") },
     },
   };
 }
