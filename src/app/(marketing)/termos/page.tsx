@@ -1,12 +1,12 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { siteConfig } from "@/lib/site";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata = pageMeta({
   title: "Termos de Uso",
-  description:
-    "Termos de uso do site e do agendamento online da Resenha e Corte.",
-};
+  description: "Termos de uso do site e do agendamento online da Resenha e Corte.",
+  path: "/termos",
+});
 
 const UPDATED = "23 de setembro de 2026";
 
@@ -116,7 +116,7 @@ export default function TermosPage() {
             </h2>
             <p>
               Dúvidas sobre estes Termos? Fale com a gente pelo WhatsApp{" "}
-              {siteConfig.phoneDisplay}, pelo e-mail {siteConfig.email} ou pela{" "}
+              {siteConfig.phoneDisplay} ou pela{" "}
               <Link href="/contato" className="text-accent underline underline-offset-4 decoration-accent/40 hover:decoration-accent">
                 página de contato
               </Link>

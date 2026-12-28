@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { Toaster } from "sonner";
+import { siteConfig } from "@/lib/site";
 import "./globals.css";
 
 // Fonte única do site — Syne. É variável (400–800), então uma só instância
@@ -13,44 +14,14 @@ const syne = localFont({
   display: "swap",
 });
 
-const siteUrl =
-  process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
-
+// Cada página pública define título, descrição e canônico com pageMeta().
+// Aqui ficam só os valores para as que não definem (conta, painel, 404).
 export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl),
-  title: {
-    default: "Resenha e Corte, barbearia em Itabira",
-    template: "%s | Resenha e Corte",
-  },
-  description:
-    "Barbearia em Itabira/MG. Corte, barba, freestyle, luzes e nevou com horário marcado pelo site. Rua João Rodrigues Bragança, 33.",
-  keywords: [
-    "barbearia",
-    "barbearia premium",
-    "Itabira",
-    "corte masculino",
-    "barba",
-    "agendamento online",
-    "Resenha e Corte",
-  ],
-  authors: [{ name: "Resenha e Corte" }],
-  openGraph: {
-    type: "website",
-    locale: "pt_BR",
-    url: siteUrl,
-    siteName: "Resenha e Corte",
-    title: "Resenha e Corte, barbearia em Itabira",
-    description:
-      "O corte que define seu estilo. Veja os horários livres e marque pelo site.",
-    images: [{ url: "/og.jpg", width: 1200, height: 630 }],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Resenha e Corte",
-    description:
-      "Barbearia em Itabira/MG. Veja os horários livres e marque pelo site.",
-    images: ["/og.jpg"],
-  },
+  metadataBase: new URL(siteConfig.url),
+  title: { default: siteConfig.businessName, template: `%s | ${siteConfig.name}` },
+  description: siteConfig.description,
+  applicationName: siteConfig.name,
+  formatDetection: { telephone: false },
 };
 
 export const viewport: Viewport = {

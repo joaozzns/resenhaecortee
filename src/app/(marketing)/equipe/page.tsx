@@ -1,19 +1,24 @@
-import type { Metadata } from "next";
 import { BarberCard } from "@/components/marketing/BarberCard";
 import { InstagramIcon } from "@/components/marketing/social-icons";
 import { findCut } from "@/lib/booking/services";
 import { getCatalog } from "@/lib/catalog";
+import { JsonLd } from "@/components/JsonLd";
+import { breadcrumbLd, businessLd, pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Equipe",
+export const metadata = pageMeta({
+  title: "Barbeiros em Itabira",
   description:
-    "Conheça os barbeiros da Resenha e Corte e veja os próximos horários livres de cada um.",
-};
+    "Conheça os barbeiros da Resenha e Corte, em Itabira, veja os próximos horários livres de cada um e marque pelo site.",
+  path: "/equipe",
+});
 
 export default async function EquipePage() {
   const { services, barbers } = await getCatalog();
   return (
     <div className="container-x pt-28 md:pt-36 pb-14 md:pb-20">
+      <JsonLd
+        graph={[businessLd(services, barbers), breadcrumbLd("Equipe", "/equipe")]}
+      />
       <h1 className="text-5xl md:text-8xl font-bold leading-[0.95] tracking-[-0.02em]">
         Quem te atende
       </h1>

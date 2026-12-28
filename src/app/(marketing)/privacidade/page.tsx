@@ -1,12 +1,12 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { siteConfig } from "@/lib/site";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata = pageMeta({
   title: "Política de Privacidade",
-  description:
-    "Como a Resenha e Corte coleta, usa e protege seus dados pessoais.",
-};
+  description: "Como a Resenha e Corte coleta, usa e protege seus dados pessoais.",
+  path: "/privacidade",
+});
 
 const UPDATED = "23 de setembro de 2026";
 
@@ -116,8 +116,8 @@ export default function PrivacidadePage() {
             </h2>
             <p>
               Para exercer seus direitos ou tirar dúvidas sobre esta política,
-              fale com a {siteConfig.name} pelo WhatsApp {siteConfig.phoneDisplay},
-              pelo e-mail {siteConfig.email} ou pela{" "}
+              fale com a {siteConfig.name} pelo WhatsApp {siteConfig.phoneDisplay} ou
+              pela{" "}
               <Link href="/contato" className="text-accent underline underline-offset-4 decoration-accent/40 hover:decoration-accent">
                 página de contato
               </Link>

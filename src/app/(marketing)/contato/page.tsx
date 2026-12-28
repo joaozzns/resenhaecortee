@@ -1,17 +1,30 @@
-import type { Metadata } from "next";
 import { ContactForm } from "@/components/marketing/ContactForm";
 import { VisitSection } from "@/components/marketing/VisitSection";
 import { siteConfig } from "@/lib/site";
+import { JsonLd } from "@/components/JsonLd";
+import { FaqSection } from "@/components/marketing/FaqSection";
+import { getCatalog } from "@/lib/catalog";
+import { breadcrumbLd, businessLd, faqLd, getFaqs, pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Contato",
+export const metadata = pageMeta({
+  title: "Endereço, horário e WhatsApp",
   description:
-    "Fale com a Resenha e Corte pelo WhatsApp, veja o endereço e o horário de funcionamento em Itabira.",
-};
+    "Barbearia Resenha e Corte: Rua João Rodrigues Bragança, 33, Itabira, MG. Segunda a sexta das 8h às 20h, sábado das 7h às 16h. WhatsApp (31) 9 8784-0324.",
+  path: "/contato",
+});
 
-export default function ContatoPage() {
+export default async function ContatoPage() {
+  const { services, barbers } = await getCatalog();
+  const faqs = getFaqs(services);
   return (
     <>
+      <JsonLd
+        graph={[
+          businessLd(services, barbers),
+          faqLd(faqs),
+          breadcrumbLd("Contato", "/contato"),
+        ]}
+      />
       <div className="container-x pt-28 md:pt-36 pb-14 md:pb-20 grid lg:grid-cols-12 gap-8 lg:gap-16">
         <header className="lg:col-span-6">
           <h1 className="text-5xl md:text-8xl font-bold leading-[0.95] text-balance tracking-[-0.02em]">
@@ -34,6 +47,7 @@ export default function ContatoPage() {
         </div>
       </div>
       <VisitSection />
+      <FaqSection faqs={faqs} />
     </>
   );
 }

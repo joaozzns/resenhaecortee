@@ -1,8 +1,12 @@
+import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { siteConfig } from "@/lib/site";
+
+// Área de conta: fora dos resultados de busca
+export const metadata: Metadata = { robots: { index: false } };
 
 /**
  * Layout split-screen para /entrar, /cadastrar, /recuperar-senha.

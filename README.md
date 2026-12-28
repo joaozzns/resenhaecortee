@@ -2,6 +2,8 @@
 
 Site institucional + sistema de agendamento online para a barbearia **Resenha e Corte** — Itabira, MG (Rua João Rodrigues Bragança, 33).
 
+**Site oficial:** <https://www.resenhaecorte.site>
+
 > **Status:** v1 completa — site institucional, autenticação, sistema de agendamento (com anti double-booking), área do cliente e painel admin. Pronto para deploy.
 
 ## Stack
@@ -145,7 +147,7 @@ Esperado: as 9 tabelas listadas com `0 linha(s)` e `✓ Tudo no lugar.`
 npm run seed
 ```
 
-Popula 6 serviços (Corte R$ 60, Barba R$ 40, Combo R$ 90, Pezinho R$ 25, Sobrancelha R$ 20, Pigmentação R$ 80), 3 barbeiros (Henrique, Rafael, Léo) e os horários Ter–Sáb. Idempotente: rodar de novo só atualiza valores.
+Popula serviços, barbeiros e horários **fictícios**, só para desenvolvimento. Os dados reais (preços, equipe e agenda) ficam no painel e aparecem em <https://www.resenhaecorte.site/servicos>. Idempotente: rodar de novo só atualiza valores.
 
 ### 5. Definir um usuário admin (depois do primeiro signup)
 
@@ -162,7 +164,7 @@ update public.profiles set role = 'admin' where id = (
 1. **Push para um repositório Git** (GitHub/GitLab/Bitbucket).
 2. Em [vercel.com/new](https://vercel.com/new), importe o repositório.
 3. Em **Environment Variables**, cole todos os valores de [`.env.local`](./.env.local.example):
-   - `NEXT_PUBLIC_SITE_URL` → URL final do projeto (ex.: `https://resenhaecorte.com.br`)
+   - `NEXT_PUBLIC_SITE_URL` → URL final do projeto (ex.: `https://www.resenhaecorte.site`)
    - `NEXT_PUBLIC_SUPABASE_URL`
    - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
    - `SUPABASE_SERVICE_ROLE_KEY` *(server-only)*

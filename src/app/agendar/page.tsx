@@ -1,15 +1,16 @@
 import { Suspense } from "react";
-import type { Metadata } from "next";
 import { Header } from "@/components/marketing/Header";
 import { BookingStepper } from "@/components/booking/BookingStepper";
 import { getCatalog } from "@/lib/catalog";
 import { getCurrentUser } from "@/lib/auth/helpers";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Agendar horário",
+export const metadata = pageMeta({
+  title: "Agendar corte em Itabira",
   description:
-    "Escolha o serviço, o barbeiro e um horário livre na Resenha e Corte. Não precisa criar conta.",
-};
+    "Escolha o serviço, o barbeiro e um horário livre na Resenha e Corte, barbearia em Itabira. Não precisa criar conta.",
+  path: "/agendar",
+});
 
 export const dynamic = "force-dynamic";
 

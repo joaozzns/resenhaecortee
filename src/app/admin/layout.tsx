@@ -1,8 +1,12 @@
+import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { Header } from "@/components/marketing/Header";
 import { Footer } from "@/components/marketing/Footer";
 import { AdminSidebar } from "@/components/admin/AdminSidebar";
 import { requireRole } from "@/lib/auth/helpers";
+
+// Área de conta: fora dos resultados de busca
+export const metadata: Metadata = { robots: { index: false } };
 
 export const dynamic = "force-dynamic";
 

@@ -5,57 +5,22 @@ import { TeamSection } from "@/components/marketing/TeamSection";
 import { VisitSection } from "@/components/marketing/VisitSection";
 import { ClosingBand } from "@/components/marketing/ClosingBand";
 import { getCatalog } from "@/lib/catalog";
-import { siteConfig } from "@/lib/site";
+import { JsonLd } from "@/components/JsonLd";
+import { businessLd, pageMeta, websiteLd } from "@/lib/seo";
 
-// JSON-LD para SEO local (LocalBusiness).
-const jsonLd = {
-  "@context": "https://schema.org",
-  "@type": "BarberShop",
-  name: siteConfig.name,
-  description: siteConfig.description,
-  url: siteConfig.url,
-  telephone: siteConfig.phone,
-  image: `${siteConfig.url}/og.jpg`,
-  address: {
-    "@type": "PostalAddress",
-    streetAddress: siteConfig.address.street,
-    addressLocality: siteConfig.address.city,
-    addressRegion: siteConfig.address.state,
-    addressCountry: "BR",
-  },
-  openingHoursSpecification: [
-    {
-      "@type": "OpeningHoursSpecification",
-      dayOfWeek: [
-        "Monday",
-        "Tuesday",
-        "Wednesday",
-        "Thursday",
-        "Friday",
-      ],
-      opens: "08:00",
-      closes: "20:00",
-    },
-    {
-      "@type": "OpeningHoursSpecification",
-      dayOfWeek: "Saturday",
-      opens: "07:00",
-      closes: "16:00",
-    },
-  ],
-  sameAs: [siteConfig.social.instagram, siteConfig.social.facebook],
-  priceRange: "$$",
-};
+export const metadata = pageMeta({
+  title: "Barbearia em Itabira, corte e barba | Resenha e Corte",
+  description:
+    "Barbearia em Itabira, MG. Corte, barba, sobrancelha, luzes e nevou. Veja os preços e os horários livres e marque pelo site, sem criar conta.",
+  path: "/",
+  absolute: true,
+});
 
 export default async function HomePage() {
   const { services, barbers } = await getCatalog();
   return (
     <>
-      <script
-        type="application/ld+json"
-        suppressHydrationWarning
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
+      <JsonLd graph={[websiteLd, businessLd(services, barbers)]} />
       <Hero services={services} />
       <ServicesSection services={services} />
       <GallerySection services={services} />
