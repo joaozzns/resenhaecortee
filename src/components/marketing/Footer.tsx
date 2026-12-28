@@ -59,11 +59,6 @@ export function Footer() {
               WhatsApp {siteConfig.phoneDisplay}
             </a>
           </li>
-          <li>
-            <a href={`mailto:${siteConfig.email}`} className={`${link} break-all`}>
-              {siteConfig.email}
-            </a>
-          </li>
           <li className="mt-2 flex gap-2 -ml-3">
             <a
               href={siteConfig.social.instagram}

@@ -19,6 +19,8 @@ export function VisitSection() {
             A resenha vem junto com o corte
           </h2>
           <address className="not-italic mt-7 md:mt-8 text-[clamp(1rem,4.7vw,1.25rem)] md:text-2xl whitespace-nowrap font-bold leading-snug">
+            {siteConfig.businessName}
+            <br />
             {siteConfig.address.street}
             <br />
             {siteConfig.address.city}, {siteConfig.address.state}

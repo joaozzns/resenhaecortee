@@ -1,18 +1,24 @@
 export const siteConfig = {
   name: "Resenha e Corte",
+  // Nome completo, igual ao da ficha no Google Maps
+  businessName: "Barbearia Resenha e Corte",
   shortName: "Resenha",
   tagline: "O corte que define seu estilo.",
   // A mesma frase, nas quebras de linha do topo da home
   taglineLines: ["O corte", "que define", "seu estilo."],
   description:
-    "Barbearia em Itabira/MG com horário marcado pelo site.",
+    "Barbearia em Itabira, Minas Gerais: corte, barba, sobrancelha, luzes, nevou e colorido, com horário marcado pelo site.",
   city: "Itabira",
   state: "MG",
   address: {
     street: "Rua João Rodrigues Bragança, 33",
     city: "Itabira",
     state: "MG",
-    zip: "",
+    // CEP da rua nos Correios
+    zip: "35900-029",
+    geo: { latitude: -19.6254282, longitude: -43.229589 },
+    // Ficha da barbearia no Google Maps
+    mapsPlace: "https://www.google.com/maps?cid=8365343642808692266",
     full: "Rua João Rodrigues Bragança, 33, Itabira, MG",
     mapsEmbed:
       "https://www.google.com/maps?q=Rua+Jo%C3%A3o+Rodrigues+Bragan%C3%A7a+33+Itabira+MG&output=embed",
@@ -22,7 +28,6 @@ export const siteConfig = {
   phoneDisplay: "(31) 9 8784-0324",
   whatsapp: "5531987840324",
   whatsappMessage: "Olá! Vim pelo site, gostaria de agendar um horário.",
-  email: "contato@resenhaecorte.com.br",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
   social: {
     instagram: "https://instagram.com/resenhaecorte_",
@@ -30,11 +35,15 @@ export const siteConfig = {
   },
   // days: 0 = domingo ... 6 = sábado
   hours: [
-    { label: "Segunda a sexta", value: "8h às 20h", days: [1, 2, 3, 4, 5] },
-    { label: "Sábado", value: "7h às 16h", days: [6] },
+    { label: "Segunda a sexta", value: "8h às 20h", opens: "08:00", closes: "20:00", days: [1, 2, 3, 4, 5] },
+    { label: "Sábado", value: "7h às 16h", opens: "07:00", closes: "16:00", days: [6] },
     { label: "Domingo", value: "Fechado", days: [0] },
   ],
 } as const;
+
+// Os mesmos horários de `hours`, em frase. Mudou um, mude o outro.
+export const hoursText =
+  "Segunda a sexta, das 8h às 20h. Sábado, das 7h às 16h. Domingo, fechado.";
 
 export const navLinks = [
   { label: "Início", href: "/" },
