@@ -51,9 +51,6 @@ export const metadata: Metadata = {
       "Barbearia em Itabira/MG. Veja os horários livres e marque pelo site.",
     images: ["/og.jpg"],
   },
-  icons: {
-    icon: "/favicon.ico",
-  },
 };
 
 export const viewport: Viewport = {
