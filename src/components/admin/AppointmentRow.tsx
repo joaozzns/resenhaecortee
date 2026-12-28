@@ -13,7 +13,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { setAppointmentStatus } from "@/app/admin/actions";
 import { formatBRL, cn } from "@/lib/utils";
-import { fmtBRT } from "@/lib/date";
+import { fmtBRT, relativeDay } from "@/lib/date";
 import { buildAppointmentConfirmLink } from "@/lib/whatsapp";
 
 type Status = "pending" | "confirmed" | "completed" | "cancelled" | "no_show";
@@ -44,6 +44,13 @@ export type AdminAppointmentRow = {
   barber_name: string | null;
 };
 
+/** "Hoje, 27/12", "Amanhã, 28/12" ou "Qua, 30/12". */
+function dayLabel(startsAt: string) {
+  const rel = relativeDay(fmtBRT(startsAt, "yyyy-MM-dd"));
+  const day =
+    rel === "hoje" || rel === "amanhã" ? rel : fmtBRT(startsAt, "EEEE").slice(0, 3);
+  return `${day.charAt(0).toUpperCase()}${day.slice(1)}, ${fmtBRT(startsAt, "dd/MM")}`;
+}
 
 /**
  * Linha de agendamento usada no dashboard /admin.
@@ -78,9 +85,14 @@ export function AppointmentRow({ a }: { a: AdminAppointmentRow }) {
   return (
     <li className="flex flex-col md:flex-row md:items-center md:justify-between gap-3 px-5 py-4 text-sm">
       <div className="flex items-center gap-4 min-w-0">
-        <span className="font-display text-xl text-accent tabular-nums w-16 shrink-0">
-          {fmtBRT(a.starts_at, "HH:mm")}
-        </span>
+        <time dateTime={a.starts_at} className="w-28 shrink-0">
+          <span className="block whitespace-nowrap font-medium text-foreground tabular-nums">
+            {dayLabel(a.starts_at)}
+          </span>
+          <span className="block font-display text-xl text-accent tabular-nums">
+            {fmtBRT(a.starts_at, "HH:mm")}
+          </span>
+        </time>
         <div className="min-w-0">
           <p className="font-medium text-foreground truncate">
             {a.client_name}
