@@ -6,7 +6,7 @@ import { createAdminClient } from "@/lib/supabase/server";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { formatBRL } from "@/lib/utils";
-import { fmtBRT, BRT_TZ } from "@/lib/date";
+import { fmtBRT, todayYmdBRT, BRT_TZ } from "@/lib/date";
 import { buildAppointmentConfirmLink } from "@/lib/whatsapp";
 import { AgendaAppointment } from "@/components/admin/AgendaAppointment";
 
@@ -71,7 +71,8 @@ export default async function AdminCalendarPage({
   searchParams: Promise<{ start?: string }>;
 }) {
   const sp = await searchParams;
-  const today = new Date();
+  // Dia de hoje no Brasil; o servidor (UTC) já estaria em amanhã após as 21h.
+  const today = new Date(`${todayYmdBRT()}T00:00:00`);
   const startMonday = sp.start
     ? new Date(`${sp.start}T00:00:00`)
     : startOfWeek(today, { weekStartsOn: 1 });

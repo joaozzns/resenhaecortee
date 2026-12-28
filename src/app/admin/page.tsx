@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { format, addDays, startOfDay, endOfDay } from "date-fns";
-import { ptBR } from "date-fns/locale";
+import { addDays } from "date-fns";
+import { fromZonedTime } from "date-fns-tz";
 import {
   ArrowRight,
   Calendar as CalendarIcon,
@@ -16,6 +16,7 @@ import {
   type AdminAppointmentRow,
 } from "@/components/admin/AppointmentRow";
 import { formatBRL } from "@/lib/utils";
+import { BRT_TZ, fmtBRT, todayYmdBRT } from "@/lib/date";
 
 export const metadata = { title: "Dashboard" };
 
@@ -44,8 +45,11 @@ function normalize(rows: ApptRaw[] | null): AdminAppointmentRow[] {
 export default async function AdminDashboard() {
   const admin = createAdminClient();
   const now = new Date();
-  const dayStart = startOfDay(now).toISOString();
-  const dayEnd = endOfDay(now).toISOString();
+  // Limites do dia no fuso do Brasil: com startOfDay do servidor (UTC), o
+  // painel virava para o dia seguinte às 21h.
+  const ymd = todayYmdBRT();
+  const dayStart = fromZonedTime(`${ymd}T00:00:00`, BRT_TZ).toISOString();
+  const dayEnd = fromZonedTime(`${ymd}T23:59:59.999`, BRT_TZ).toISOString();
   const weekEnd = addDays(now, 7).toISOString();
 
   const [
@@ -101,7 +105,7 @@ export default async function AdminDashboard() {
           <span className="gold-rule" /> Hoje
         </span>
         <h1 className="text-3xl md:text-4xl">
-          {format(now, "EEEE, dd 'de' MMMM", { locale: ptBR })}
+          {fmtBRT(now, "EEEE, dd 'de' MMMM")}
         </h1>
       </header>
 

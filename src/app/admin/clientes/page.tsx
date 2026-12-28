@@ -4,7 +4,7 @@ import { Search } from "lucide-react";
 import { createAdminClient } from "@/lib/supabase/server";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { fmtBRT } from "@/lib/date";
+import { fmtBRT, todayYmdBRT } from "@/lib/date";
 
 export const metadata = { title: "Clientes" };
 
@@ -14,6 +14,30 @@ const FILTERS = [
   { id: "birthday", label: "Aniversariantes do mês" },
   { id: "inactive", label: "Inativos 60+ dias" },
 ] as const;
+
+/**
+ * Todas as visitas de clientes com conta. O banco devolve no máximo 1000
+ * linhas por consulta, então busca em páginas até acabar.
+ */
+async function fetchVisits(admin: ReturnType<typeof createAdminClient>) {
+  const PAGE = 1000;
+  const all: { client_id: string | null; starts_at: string }[] = [];
+  for (let from = 0; ; from += PAGE) {
+    const { data, error } = await admin
+      .from("appointments")
+      .select("client_id, starts_at")
+      .not("client_id", "is", null)
+      .neq("status", "cancelled")
+      .order("id")
+      .range(from, from + PAGE - 1);
+    if (error) {
+      console.error("[admin/clientes] visitas", error);
+      return all;
+    }
+    all.push(...data);
+    if (data.length < PAGE) return all;
+  }
+}
 
 export default async function ClientesPage({
   searchParams,
@@ -34,22 +58,26 @@ export default async function ClientesPage({
     )
     .eq("role", "client")
     .order("created_at", { ascending: false })
-    .limit(200);
+    .limit(1000);
 
   if (q) {
     query = query.or(`full_name.ilike.%${q}%,phone.ilike.%${q}%`);
   }
 
   if (filter === "birthday") {
-    const month = (new Date().getMonth() + 1)
-      .toString()
-      .padStart(2, "0");
-    // birthdate como "YYYY-MM-DD" — filtramos pela substring de mês
-    query = query.like("birthdate", `%-${month}-%`);
+    query = query.not("birthdate", "is", null);
   }
 
-  const { data: profiles } = await query;
+  const { data: profiles, error } = await query;
+  if (error) console.error("[admin/clientes]", error);
   let list = profiles ?? [];
+
+  if (filter === "birthday") {
+    // O mês é comparado aqui: birthdate é do tipo date e o banco não aceita
+    // like nesse tipo (dava erro e a lista aparecia sempre vazia).
+    const month = todayYmdBRT().slice(5, 7);
+    list = list.filter((p) => p.birthdate?.slice(5, 7) === month);
+  }
 
   // IDs com assinatura ativa — para o selo "Mensalista"
   const { data: activeSubs } = await admin
@@ -63,18 +91,13 @@ export default async function ClientesPage({
   // Para "frequentes" e "inativos" precisamos contar appointments — fazemos
   // depois com uma query agregada paralela.
   if (filter === "frequent" || filter === "inactive") {
-    const ids = list.map((p) => p.id);
-    if (ids.length > 0) {
-      const { data: appts } = await admin
-        .from("appointments")
-        .select("client_id, starts_at")
-        .in("client_id", ids)
-        .neq("status", "cancelled");
+    if (list.length > 0) {
+      const appts = await fetchVisits(admin);
       const byClient = new Map<
         string,
         { count: number; lastAt: Date | null }
       >();
-      for (const a of appts ?? []) {
+      for (const a of appts) {
         if (!a.client_id) continue;
         const cur = byClient.get(a.client_id) ?? { count: 0, lastAt: null };
         cur.count++;

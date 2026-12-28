@@ -15,9 +15,12 @@ export function fmtBRT(date: Date | string, pattern: string): string {
   return formatInTimeZone(date, BRT_TZ, pattern, { locale: ptBR });
 }
 
+/** Data de hoje no Brasil, "YYYY-MM-DD" (o servidor roda em UTC). */
+export const todayYmdBRT = () => fmtBRT(new Date(), "yyyy-MM-dd");
+
 /** "hoje", "amanhã" ou "sexta, 26/12" a partir de "YYYY-MM-DD". */
 export function relativeDay(ymd: string): string {
-  const today = fmtBRT(new Date(), "yyyy-MM-dd");
+  const today = todayYmdBRT();
   const diff = Math.round(
     (Date.parse(`${ymd}T12:00:00Z`) - Date.parse(`${today}T12:00:00Z`)) / 864e5
   );
